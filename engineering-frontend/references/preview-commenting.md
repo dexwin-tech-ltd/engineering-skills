@@ -1,25 +1,34 @@
 # Preview Commenting
 
-## Open Feedback From The Review Toolbar
+## Place And Open Pins
 
-Make pinned feedback available through **Comments**, the first control in the
-[interactive preview review toolbar](interactive-preview-review.md#provide-one-floating-toolbar).
-Reviewers can open the comment list or enter pin mode.
-
-## Make comments easy to find
-
-- Provide a distinct comment mode. Let reviewers select text, controls, cards,
-  or areas such as spacing around a section. While placing a pin, selecting a
-  target should open the composer without triggering the underlying control.
-  Provide keyboard and touch access to the commenting controls and list.
+- **Add comment** in the [review toolbar](interactive-preview-review.md#provide-one-floating-toolbar)
+  enters pin mode. Show a pin or target cursor over selectable elements, text,
+  and areas. Make the mode and target selection available with keyboard and
+  touch as well. Selecting a target suppresses its normal action and opens the
+  composer anchored to it.
+- Display a saved comment as a pin icon by default. Activating the icon opens
+  the full comment in a box anchored to that target. Position the composer and
+  the full comment box just above their target by default. Reposition them as
+  needed to stay within the viewport. **Comments** opens the sidebar with the
+  full list.
 - Save the exact preview build, route, named scenario, current screen or state,
   and target identity. A single URL can show several states. Record the
   relevant viewport or steps to reproduce a transient state when useful.
 - Use stable element or section identifiers. Place area pins relative to a
   stable section when possible so they stay useful as the screen reflows. Keep
-  notes for moved or missing targets in the list with their original context.
+  notes for moved or missing targets in the sidebar with their original context.
   Label missing targets as unavailable. Offer a screenshot when it would help
   preserve a transient state and the preview's data rules allow it.
+
+## Edit And Delete Comments
+
+- Offer **Edit** and **Delete comment** in both the anchored comment box and
+  the sidebar for the author only. Enforce authorship where edits and deletions
+  are saved. The sidebar also supports these actions for missing targets.
+- Use the same saved comment for the pin and sidebar. A saved edit updates its
+  text in both views. A successful deletion removes the pin and sidebar entry.
+  Persist both changes across reloads and replacement builds of the same review.
 
 ## Show resolution consistently
 
@@ -35,8 +44,8 @@ Reviewers can open the comment list or enter pin mode.
 
 - For a local preview, a workspace file or the project's existing review store
   is enough when the reviewer and authorized agent can access it. Preserve the
-  notes and resolution history across refreshes, preview process restarts, and
-  replacement builds of the same review.
+  saved comment state and resolution history across refreshes, preview process
+  restarts, and replacement builds of the same review.
 - For a remote preview, save notes on persistent storage available to the
   remote preview service. Make each browser-facing preview URL configurable
   per environment and use those URLs for links between apps. Send comment
@@ -52,10 +61,17 @@ Reviewers can open the comment list or enter pin mode.
 
 ## Verify The Shared Build
 
-Check an element pin and an area pin, including that placing a pin on a control
-leaves it inactive. Check that saved notes remain findable when targets move or
-disappear. Verify resolution and reopening, persistence across reload, and
-read-back from a replacement build of the same review when one is available.
-For a remote preview, save a note in one browser and read it from a separate
-authorized browser. Use the existing runtime and access proof for the scope of
-the review tooling.
+- Check the toolbar order, pin mode cursor, and element and area selection.
+  Verify that selecting a control leaves it inactive, the composer opens above
+  the target by default, and the saved pin stays collapsed until activated.
+  Activate the pin to check the anchored box and use **Comments** to open the
+  sidebar.
+- Edit and delete synthetic comments from both views as the author. Verify
+  that edits update both views, deletions clear both, and another reviewer
+  cannot edit or delete them. Check that notes stay findable when targets move
+  and manageable from the sidebar when they disappear. Verify resolution and
+  reopening separately.
+- Check that edits persist and deleted notes stay gone on reload and on a
+  replacement build of the same review when available. For a remote preview,
+  check saved comment state from a separate authorized browser. Use the
+  existing runtime and access proof for the scope of the review tooling.

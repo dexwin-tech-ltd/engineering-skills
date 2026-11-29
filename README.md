@@ -1,6 +1,6 @@
 # eng-for-certainty
 
-This repository is automatically synced from [seyofori/skills](https://github.com/seyofori/skills) at source commit `fba1aa9dfb43b3dd97bebb4fdf7f1d62e7e68057`.
+This repository is automatically synced from [seyofori/skills](https://github.com/seyofori/skills) at source commit `8f12d73047ec62a522677e57ac9fd4df8685598d`.
 
 Do not edit this repository directly. Make changes in `seyofori/skills` and let the sync workflow publish them here.
 

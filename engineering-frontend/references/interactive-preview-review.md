@@ -5,8 +5,9 @@ including frontend-only work, the first handoff, and each feedback revision.
 
 ## Provide One Floating Toolbar
 
-Put **Comments** and **Scenarios** side by side in that order in one floating
-toolbar. **Comments** opens pinned feedback. Reviewers choose whether to leave
+Put **Add comment**, **Comments**, and **Scenarios** side by side in that order
+in one floating toolbar. **Add comment** enters pin mode. **Comments** opens
+the sidebar with the full comment list. Reviewers choose whether to leave
 comments. **Scenarios** opens one on-page panel that serves as both the selector
 and the guide. Show the exact active scenario name after a middle dot, for
 example **Scenarios · Save failed**. Update the label when the active scenario
@@ -21,7 +22,8 @@ keyboard, pointer, and touch at supported viewports.
 Enable the controls and comment operations only through trusted review
 configuration. Exclude them from production builds and routes. Use synthetic
 data and the project's authorized preview access and storage. Follow
-[Preview Commenting](preview-commenting.md) for pins, persistence, and resolution.
+[Preview Commenting](preview-commenting.md) for pin behavior, comment management,
+and persistence.
 
 ## Select And Test Scenarios In One Panel
 
@@ -56,6 +58,6 @@ the decision against that build and scenario scope.
 
 Approval of a guide, site, or document covers that artifact. UI approval covers
 the reviewed screens and behavior. Live integration acceptance and release
-decisions each require their own evidence. Preserve comments and their
-resolution history through replacement builds and closure. Retire the preview
-according to the project's policy.
+decisions each require their own evidence. Keep the review's saved comment state
+and resolution history through replacement builds and closure. Retire the
+preview according to the project's policy.
