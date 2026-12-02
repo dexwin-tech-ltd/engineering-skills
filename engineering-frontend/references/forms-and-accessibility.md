@@ -1,6 +1,6 @@
 # Forms and Accessibility
 
-Read when changing forms, validation messages, focus, keyboard interaction, or accessible states.
+Read when changing forms, validation messages, focus, keyboard interaction, accessible states, or feedback after user actions.
 
 ## Forms and Validation
 
