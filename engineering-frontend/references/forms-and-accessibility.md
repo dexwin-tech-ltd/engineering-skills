@@ -12,6 +12,10 @@ Read when changing forms, validation messages, focus, keyboard interaction, or a
 - Keep general/banner errors as a list of messages, not a nullable single string, when a flow can surface multiple independent problems.
 - Flows/hooks own TanStack Form and translate failures into plain submit outcomes, field errors, and banner messages. Views receive controlled values, all messages, and callbacks; they do not own form state or apply asynchronous outcomes themselves.
 
+## Acknowledge User Actions
+
+Acknowledge every user action. When a user does something that changes data or starts work, show clear feedback where they're looking. A success confirmation appears after a save, delete or submit, including when they stay on the same page. A visible in-place state, such as a disabled button, a spinner or a progress label, covers anything still running. A failure shows an error next to the control, saying what went wrong and what they can do next. Don't rely on silence or on the screen quietly changing as the only signal.
+
 ## Accessibility
 
 - Accessibility is a default quality bar. Use semantic roles/labels, keyboard or equivalent navigation support where applicable, and screen-reader-friendly loading, error, and success states.
