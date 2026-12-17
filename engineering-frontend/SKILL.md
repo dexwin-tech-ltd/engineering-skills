@@ -17,6 +17,7 @@ For Fast tasks and formal issues, use focused direct UI proof and final self-rev
 
 Read only the references whose triggers apply. If the affected behavior or coupling is uncertain, open the plausible reference before deciding that it does not apply.
 
+- **Designing screens, flows, or UI copy and auditing UX or visual design** — use `$ui-ux-design`.
 - **Routes, screens, flows, views, components, reducers, handlers, or navigation-owned loading:** [Frontend Architecture](references/frontend-architecture.md).
 - **API adapters, input/output validation, transport and domain error mapping:** [Frontend API Integration](references/api-integration.md).
 - **Frontend work before its backend exists:** [Frontend-First API Mocks](references/frontend-first-api-mocks.md). Only backend-calling adapter implementations are mocked; consuming layers retain production contracts.

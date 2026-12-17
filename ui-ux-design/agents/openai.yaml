@@ -1,0 +1,7 @@
+interface:
+  display_name: "UI/UX Design"
+  short_description: "Design and audit screens, flows, and UI copy"
+  default_prompt: "Use $ui-ux-design to review this flow on mobile and desktop and propose fixes with evidence and exact copy."
+
+policy:
+  allow_implicit_invocation: true

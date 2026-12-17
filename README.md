@@ -1,6 +1,6 @@
 # eng-for-certainty
 
-This repository is automatically synced from [seyofori/skills](https://github.com/seyofori/skills) at source commit `2e6f72be2f35ae3cefa884cee87d99a3200cd87e`.
+This repository is automatically synced from [seyofori/skills](https://github.com/seyofori/skills) at source commit `ef0f4402ab50ca464cf0e6f366f17a2a84b245b9`.
 
 Do not edit this repository directly. Make changes in `seyofori/skills` and let the sync workflow publish them here.
 
@@ -24,6 +24,7 @@ their hosting. Existing walkthrough files are historical artifacts.
 - `engineering-effect`
 - `engineering-auth-security`
 - `engineering-frontend`
+- `ui-ux-design`
 - `code-review`
 - `pull-request-review`
 - `pr-review-and-fix`
