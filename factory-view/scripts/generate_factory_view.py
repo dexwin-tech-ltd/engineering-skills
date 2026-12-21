@@ -339,6 +339,10 @@ def write_findings(
     lines: list[str] = []
     lines.append("# Factory view findings\n")
     lines.append(
+        "> **Humans only — not for agent skill discovery.** Agents should use "
+        "skill directories and `SKILL.md` manifests, not this file.\n"
+    )
+    lines.append(
         f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}\n"
     )
     root_ref = repo_root_for_artifacts(ctx, factory.get("meta", {}))
@@ -547,6 +551,7 @@ def render_html(
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
+  <!-- Human onboarding only — not for agent skill discovery; use each skill's SKILL.md. -->
   <script>
     (function () {{
       const key = 'factory-view-theme';
@@ -1594,6 +1599,12 @@ def main() -> int:
             "repository_root": repo_root_for_artifacts(ctx, factory.get("meta", {})),
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "generator": "factory-view/scripts/generate_factory_view.py",
+            "audience": "human_onboarding_only",
+            "not_for_agent_skill_discovery": True,
+            "agent_guidance": (
+                "Do not load this file to discover skills. Use repo skill "
+                "directories and SKILL.md manifests instead."
+            ),
         },
         "paths": factory.get("paths", {}),
         "loops": factory.get("loops", []),

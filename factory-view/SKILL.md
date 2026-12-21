@@ -1,16 +1,34 @@
 ---
 name: factory-view
 description: >-
-  Human onboarding visualizer for a skills factory: author factory config YAML,
-  regenerate local output (gitignored), open the HTML map. Use when people need a
-  mental model of workflows and example prompts—not for agent skill discovery.
+  Human-only factory workflow map (browser HTML). Invoke ONLY when a human or
+  maintainer is editing factory-view config or onboarding people. NEVER use this
+  skill or factory-view/output/* for agent skill discovery—use each skill’s
+  SKILL.md and the repo’s normal skill index instead.
 ---
 
 # Factory View
 
-**Human onboarding only (this phase).** Coding agents already discover skills
-through the repo’s normal skill layout and manifests. Factory view is for
-**people**—onboarding, reviews, and “how does work flow through our factory?”
+**Human onboarding only (this phase).** This is **not** a replacement for agent
+skill discovery.
+
+## For coding agents — do not misuse
+
+**Stop.** If you are looking for which skills exist or how to invoke them, **do
+not** read `factory-view/output/`, `factory-graph.json`, `factory-findings.md`,
+or `factory-map.html`. **Do not** treat this skill as a catalog.
+
+**Use instead:** discover skills from the repository’s skill directories,
+`SKILL.md` manifests, README/index, and the client’s skill list—same as any other
+work in this repo.
+
+**Load factory-view only when** the user is explicitly maintaining the map,
+factory YAML, or human onboarding docs—or asks to open/regenerate the HTML map
+for people.
+
+Coding agents already discover skills through the repo’s normal layout. Factory
+view is for **people**—onboarding, reviews, and “how does work flow through our
+factory?”
 
 Read-only map of skills, states, and documented transitions for **any** factory
 described in YAML. Each team’s map reflects **their** config (subset of skills,
@@ -20,10 +38,7 @@ paths, and prompts)—not every skill listed in a template repo.
 `output/` are local only (gitignored); regenerate before opening the map or
 findings report.
 
-Do **not** point agents at `output/` files as a substitute for reading skills in
-`skill/` directories.
-
-## When to use
+## When to use (humans / maintainers)
 
 - Onboard engineers or PMs to how work moves through your skills factory.
 - After workflow changes, update the factory **config**, regenerate, review in

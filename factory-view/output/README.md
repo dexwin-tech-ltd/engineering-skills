@@ -1,8 +1,11 @@
 # Factory view outputs (generated, not committed)
 
-**For humans.** Regenerate after config changes, then open `factory-map.html`.
-Coding agents should discover skills through the repo’s normal skill layout—not
-by loading these files.
+> **Not for agent skill discovery.** These files are for **humans** (browser map
+> and review notes). **Coding agents must not** load `output/` to learn which
+> skills exist or how to run workflows—use each skill’s `SKILL.md` and the repo’s
+> normal skill discovery instead.
+
+Regenerate after config changes, then open `factory-map.html`.
 
 Artifacts here are produced by `scripts/generate_factory_view.py`. They reflect
 **your** factory config (which skills and paths you document)—not every skill in
