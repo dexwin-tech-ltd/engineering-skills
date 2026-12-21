@@ -4,6 +4,9 @@ A factory is described by one YAML file (passed to the generator via `--config`)
 The generator is **factory-agnostic**; this repository ships an example at
 `configs/engineering-skills.yaml`.
 
+Factory view output is for **human onboarding** in this phase—not a substitute
+for agent skill discovery in the repo.
+
 ## Top level
 
 | Key | Required | Purpose |

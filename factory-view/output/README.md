@@ -1,8 +1,15 @@
 # Factory view outputs (generated, not committed)
 
-Artifacts here are produced by `scripts/generate_factory_view.py`. They reflect **your** factory config (which skills and paths you document)—not a generic snapshot of every skill that might exist in a template repo.
+**For humans.** Regenerate after config changes, then open `factory-map.html`.
+Coding agents should discover skills through the repo’s normal skill layout—not
+by loading these files.
 
-**Do not commit** files in this directory. **Do not hand-edit** them; change the config YAML and regenerate.
+Artifacts here are produced by `scripts/generate_factory_view.py`. They reflect
+**your** factory config (which skills and paths you document)—not every skill in
+a template repo.
+
+**Do not commit** files in this directory. **Do not hand-edit** them; change the
+config YAML and regenerate.
 
 ## Regenerate (required before use)
 
@@ -33,13 +40,13 @@ Optional: `pip install -r factory-view/scripts/requirements.txt` (otherwise Ruby
 
 | File | Use |
 |------|-----|
-| `factory-map.html` | Interactive diagram (open in browser; serve over HTTP if needed) |
-| `factory-graph.json` | Machine-readable graph for agents |
-| `factory-findings.md` | Reachability, drift, loops, overlaps |
+| `factory-map.html` | **Start here** — browser map, inspector, example prompts |
+| `factory-findings.md` | Human-readable drift / reachability / overlap notes |
+| `factory-graph.json` | Optional structured export (tooling); not for agent consumption |
 
-## Agents
+## Maintainers
 
-1. Confirm or update the factory **config** YAML for the skills this repo actually uses.
-2. **Run the generator** (commands above) so `output/` exists and matches the config.
-3. Read `factory-graph.json` and `factory-findings.md` before proposing factory wiring changes.
-4. Commit **config** changes only; never commit generated files under `output/`.
+1. Edit the factory **config** YAML for the skills your team actually uses.
+2. Run the generator so `output/` matches the config.
+3. Commit **config** only; keep `output/` gitignored.
+4. Use PR screenshots under `docs/screenshots/` only when the UI changes materially.

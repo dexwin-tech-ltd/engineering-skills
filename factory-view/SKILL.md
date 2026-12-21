@@ -1,28 +1,34 @@
 ---
 name: factory-view
 description: >-
-  Factory-agnostic visualizer: read a factory config YAML, regenerate local
-  output (not committed), then use the HTML map, JSON graph, and findings report.
-  Use when onboarding to a skills-based software factory, tracing workflows, or
-  improving factory wiring. Always run the generator before reading artifacts.
+  Human onboarding visualizer for a skills factory: author factory config YAML,
+  regenerate local output (gitignored), open the HTML map. Use when people need a
+  mental model of workflows and example prompts—not for agent skill discovery.
 ---
 
 # Factory View
 
+**Human onboarding only (this phase).** Coding agents already discover skills
+through the repo’s normal skill layout and manifests. Factory view is for
+**people**—onboarding, reviews, and “how does work flow through our factory?”
+
 Read-only map of skills, states, and documented transitions for **any** factory
 described in YAML. Each team’s map reflects **their** config (subset of skills,
-paths, and prompts)—not every skill listed in a shared template.
+paths, and prompts)—not every skill listed in a template repo.
 
 **Source of truth:** factory config YAML. **Generated artifacts** under
-`output/` are local only (gitignored); regenerate before humans or agents rely on
-them.
+`output/` are local only (gitignored); regenerate before opening the map or
+findings report.
+
+Do **not** point agents at `output/` files as a substitute for reading skills in
+`skill/` directories.
 
 ## When to use
 
-- Onboard to a skills repo with a clear start-to-end mental model.
-- After workflow changes, update the factory **config**, regenerate, then review.
-- Agents: run the generator, then read `output/factory-graph.json` and
-  `output/factory-findings.md` before proposing factory improvements.
+- Onboard engineers or PMs to how work moves through your skills factory.
+- After workflow changes, update the factory **config**, regenerate, review in
+  the browser (and optional findings markdown for humans).
+- Copy **example prompts** from the map inspector when drafting chat messages.
 
 ## Setup in a new factory
 
@@ -37,9 +43,9 @@ them.
 
 This repo ships an example config: `configs/engineering-skills.yaml`.
 
-## Regenerate (humans and agents)
+## Regenerate
 
-**Always run this** after cloning, changing config, or before reading JSON/findings.
+**Run after cloning or whenever config changes** before opening the map.
 
 From the skills repository root:
 
@@ -61,15 +67,15 @@ Use a dedicated `--output` directory when maintaining multiple factory configs.
 Uses PyYAML when installed; otherwise Ruby `psych`. Optional:
 `pip install -r factory-view/scripts/requirements.txt`
 
-Details and agent checklist: [output/README.md](output/README.md).
+More detail: [output/README.md](output/README.md).
 
 ## Artifacts (local, after regen)
 
-| File | Purpose |
-|------|---------|
-| `output/factory-map.html` | Interactive diagram |
-| `output/factory-graph.json` | Nodes, edges, metadata for agents |
-| `output/factory-findings.md` | Reachability, drift, loops, overlaps |
+| File | Purpose (humans) |
+|------|------------------|
+| `output/factory-map.html` | **Primary UI** — interactive diagram and inspector |
+| `output/factory-findings.md` | Reachability, drift, loops, overlaps (review aid) |
+| `output/factory-graph.json` | Structured export for tooling; not for agent context |
 
 ```bash
 open factory-view/output/factory-map.html
@@ -78,9 +84,6 @@ open factory-view/output/factory-map.html
 Serve over HTTP if your environment blocks `file://` (e.g.
 `python3 -m http.server 8765 --directory factory-view` then open
 `/output/factory-map.html`).
-
-The HTML references `cytoscape.min.js` via paths relative to `--output` and
-`--vendor` (defaults work when both live under `factory-view/`).
 
 The map opens on one workflow (not “Overview”) with fit-to-view, zoom controls,
 optional transition labels, and a guided details panel. **Workflow pills** show
@@ -95,7 +98,8 @@ remembered in the browser.
 - **Your factory config YAML** — nodes, transitions, `evidence`, `meta` for
   discovery and drift checks.
 - Skill bodies stay in each skill directory; the generator reads
-  `meta.skill_layout.manifest` and optional `agent_config` paths.
+  `meta.skill_layout.manifest` (and optional per-skill agent config) only to
+  populate the **human** inspector in the HTML map.
 
-Do not modify unrelated skills when extending the view; record suggestions in
+Do not modify unrelated skills when extending the view; note follow-ups in
 findings or issues.
