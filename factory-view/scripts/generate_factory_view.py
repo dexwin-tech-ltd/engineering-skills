@@ -739,18 +739,17 @@ def render_html(
     }}
 
     function runStateLayout() {{
-      const roots = visibleEles().nodes('[kind = "start"]');
       const eles = visibleEles();
       if (eles.length === 0) return;
+      const roots = eles.nodes('[kind = "start"]');
       eles.layout({{
         name: 'breadthfirst',
         directed: true,
         fit: true,
         padding: 56,
-        spacingFactor: 2.1,
+        spacingFactor: 2.2,
         animate: false,
         avoidOverlap: true,
-        eles: eles,
         roots: roots.length ? roots : undefined,
       }}).run();
     }}
@@ -769,7 +768,8 @@ def render_html(
 
     function loadElements() {{
       cy.elements().remove();
-      cy.add(FACTORY.elements.nodes).add(FACTORY.elements.edges);
+      cy.add(FACTORY.elements.nodes);
+      cy.add(FACTORY.elements.edges);
       applyFilter();
     }}
 
