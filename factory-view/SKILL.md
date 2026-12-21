@@ -69,7 +69,8 @@ The HTML references `cytoscape.min.js` via a path relative to `--output` and
 
 The map uses a UML-style state diagram: round-rectangle states/skills, initial
 (filled dot) and final (ring) markers, and red arrows labeled with transition
-triggers. Pick a single path in the header to simplify a busy graph.
+triggers. Pick a single path in the header to simplify a busy graph. **Dark mode /
+Light mode** follows your last choice (stored in the browser) or system preference.
 
 ## Source of truth
 
