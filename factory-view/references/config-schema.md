@@ -71,4 +71,5 @@ python3 factory-view/scripts/generate_factory_view.py \\
 ```
 
 Copy the `factory-view/` skill folder, author `factory.yaml` (or `configs/*.yaml`),
-and regenerate. No code changes required if skill layout matches `skill_layout`.
+and regenerate into `output/` (gitignored). Commit config only. No code changes
+required if skill layout matches `skill_layout`.

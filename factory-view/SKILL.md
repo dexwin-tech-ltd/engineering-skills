@@ -1,23 +1,28 @@
 ---
 name: factory-view
 description: >-
-  Factory-agnostic visualizer: read a factory config YAML and generate an
-  interactive skill/workflow map, JSON graph, and findings report. Use when
-  onboarding to any skills-based software factory, tracing end-to-end flow, or
-  giving agents context to improve factory wiring. Regenerate after config changes.
+  Factory-agnostic visualizer: read a factory config YAML, regenerate local
+  output (not committed), then use the HTML map, JSON graph, and findings report.
+  Use when onboarding to a skills-based software factory, tracing workflows, or
+  improving factory wiring. Always run the generator before reading artifacts.
 ---
 
 # Factory View
 
 Read-only map of skills, states, and documented transitions for **any** factory
-described in YAML. **Do not hand-edit** generated `output/`; rerun the generator.
+described in YAML. Each team’s map reflects **their** config (subset of skills,
+paths, and prompts)—not every skill listed in a shared template.
+
+**Source of truth:** factory config YAML. **Generated artifacts** under
+`output/` are local only (gitignored); regenerate before humans or agents rely on
+them.
 
 ## When to use
 
 - Onboard to a skills repo with a clear start-to-end mental model.
-- After workflow changes, update the factory **config** and regenerate.
-- Agents read `output/factory-graph.json` and `output/factory-findings.md`
-  before proposing factory improvements.
+- After workflow changes, update the factory **config**, regenerate, then review.
+- Agents: run the generator, then read `output/factory-graph.json` and
+  `output/factory-findings.md` before proposing factory improvements.
 
 ## Setup in a new factory
 
@@ -27,11 +32,14 @@ described in YAML. **Do not hand-edit** generated `output/`; rerun the generator
    - `factory-view/configs/<your-factory>.yaml`
 3. Set `meta.repository_root` relative to the config file so it points at the
    skills repo root.
-4. Regenerate and commit config + `output/` (if you check in artifacts).
+4. Trim `nodes`, `paths`, and `exclude_skills` to the skills **you** use.
+5. **Regenerate** artifacts (below). Commit **config** changes only—not `output/`.
 
-This repo includes an example: `configs/engineering-skills.yaml`.
+This repo ships an example config: `configs/engineering-skills.yaml`.
 
-## Regenerate
+## Regenerate (humans and agents)
+
+**Always run this** after cloning, changing config, or before reading JSON/findings.
 
 From the skills repository root:
 
@@ -40,7 +48,8 @@ python3 factory-view/scripts/generate_factory_view.py \
   --config factory-view/configs/engineering-skills.yaml
 ```
 
-Options:
+Replace `--config` with your `factory.yaml` when documenting another factory.
+Use a dedicated `--output` directory when maintaining multiple factory configs.
 
 | Flag | Purpose |
 |------|---------|
@@ -52,19 +61,25 @@ Options:
 Uses PyYAML when installed; otherwise Ruby `psych`. Optional:
 `pip install -r factory-view/scripts/requirements.txt`
 
-## Artifacts
+Details and agent checklist: [output/README.md](output/README.md).
+
+## Artifacts (local, after regen)
 
 | File | Purpose |
 |------|---------|
 | `output/factory-map.html` | Interactive diagram |
-| `output/factory-graph.json` | Nodes, edges, manifest metadata for agents |
+| `output/factory-graph.json` | Nodes, edges, metadata for agents |
 | `output/factory-findings.md` | Reachability, drift, loops, overlaps |
 
 ```bash
 open factory-view/output/factory-map.html
 ```
 
-The HTML references `cytoscape.min.js` via a path relative to `--output` and
+Serve over HTTP if your environment blocks `file://` (e.g.
+`python3 -m http.server 8765 --directory factory-view` then open
+`/output/factory-map.html`).
+
+The HTML references `cytoscape.min.js` via paths relative to `--output` and
 `--vendor` (defaults work when both live under `factory-view/`).
 
 The map opens on one workflow (not “Overview”) with fit-to-view, zoom controls,
