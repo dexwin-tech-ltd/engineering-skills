@@ -1,8 +1,8 @@
 # Factory view findings
 
-Generated: 2026-12-21 21:24 UTC
+Generated: 2026-12-21 21:27 UTC
 
-Source: `factory-view/factory.yaml` (re-run generator after edits).
+Config: `factory-view/configs/engineering-skills.yaml` · Repo root: `/Users/mac/Documents/Dexwin/engineering-skills`
 
 ## Reachability
 
@@ -12,7 +12,7 @@ All skill nodes are reachable from at least one start.
 
 ### `issue_delivery` — Issue delivery
 
-Skills not tagged on this path (may still appear as optional triggers):
+Skills not tagged on this path (may still appear on optional edges):
 
 - `skill:domain-modeling`
 - `skill:grill-me`
@@ -22,7 +22,7 @@ Skills not tagged on this path (may still appear as optional triggers):
 
 ### `task_level` — Task (no issue)
 
-Skills not tagged on this path (may still appear as optional triggers):
+Skills not tagged on this path (may still appear on optional edges):
 
 - `skill:code-review`
 - `skill:domain-modeling`
@@ -36,7 +36,7 @@ Skills not tagged on this path (may still appear as optional triggers):
 
 ### `pr_review_merge` — PR review-to-merge
 
-Skills not tagged on this path (may still appear as optional triggers):
+Skills not tagged on this path (may still appear on optional edges):
 
 - `skill:domain-modeling`
 - `skill:grill-me`
@@ -46,7 +46,7 @@ Skills not tagged on this path (may still appear as optional triggers):
 
 ### `pr_autofix` — PR review and fix
 
-Skills not tagged on this path (may still appear as optional triggers):
+Skills not tagged on this path (may still appear on optional edges):
 
 - `skill:domain-modeling`
 - `skill:grill-me`
@@ -58,7 +58,7 @@ Skills not tagged on this path (may still appear as optional triggers):
 
 ### `grill` — Grilling
 
-Skills not tagged on this path (may still appear as optional triggers):
+Skills not tagged on this path (may still appear on optional edges):
 
 - `skill:code-review`
 - `skill:engineering-auth-security`
@@ -76,7 +76,7 @@ Skills not tagged on this path (may still appear as optional triggers):
 
 ### `ux` — UX design
 
-Skills not tagged on this path (may still appear as optional triggers):
+Skills not tagged on this path (may still appear on optional edges):
 
 - `skill:code-review`
 - `skill:domain-modeling`
@@ -97,7 +97,7 @@ Skills not tagged on this path (may still appear as optional triggers):
 
 ### `domain` — Domain modeling
 
-Skills not tagged on this path (may still appear as optional triggers):
+Skills not tagged on this path (may still appear on optional edges):
 
 - `skill:code-review`
 - `skill:engineering-auth-security`
@@ -130,7 +130,7 @@ None.
 - **Decision queue** (`loop:decision_queue`): enter `unresolved user-owned decision` → exit `explicit user disposition` — evidence: `grilling/SKILL.md`
 - **Review finding queue (direct code-review)** (`loop:review_finding_queue`): enter `verified finding presented` → exit `disposition per finding` — evidence: `code-review/SKILL.md`
 
-## Overlapping skills (similar_to + known pairs)
+## Overlapping skills (similar_to)
 
 - `skill:engineering-observability` ↔ `skill:engineering-resilience`, `skill:engineering-auth-security`
 - `skill:engineering-resilience` ↔ `skill:engineering-observability`
@@ -148,13 +148,15 @@ None.
 - `skill:domain-modeling` ↔ `skill:grill-with-docs`
 - `skill:ui-ux-design` ↔ `skill:engineering-frontend`
 
-Notable workflow overlap (from docs, not edges): `pull-request-review` vs `pr-review-and-fix` — interactive adjudication vs autonomous correction ownership; latter replaces ordinary issue-delivery handoff for in-scope fixes.
+- `pull-request-review` vs `pr-review-and-fix` — interactive adjudication vs autonomous correction ownership; latter replaces ordinary issue-delivery handoff for in-scope fixes.
 
-## Documentation drift
+## Inventory drift
+
+No drift detected for configured checks.
 
 ## Suggested improvements
 
-- Keep `factory.yaml` as the single machine-readable spine; cite `evidence` on every new transition when skills change upstream.
-- Add README “Included skills” entries for any companion omitted today (e.g. `engineering-effect`) to match install bundles.
-- Encode `delivery_mode: human-gated` as an explicit issue-level branch when issues disable `$issue-delivery` automation.
-- Consider a small schema validator in CI that fails when a skill directory exists but has no `skill:*` node.
+- Keep the factory config as the machine-readable spine; cite evidence on every new transition when skills change.
+- Align README “Included skills” with install bundles (e.g. engineering-effect).
+- Encode human-gated delivery as explicit branches when automation is disabled.
+- Fail CI when a discovered skill directory has no graph node.

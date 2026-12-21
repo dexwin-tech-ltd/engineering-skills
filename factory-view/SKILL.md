@@ -1,72 +1,78 @@
 ---
 name: factory-view
 description: >-
-  Visualize the engineering-skills factory from factory.yaml: interactive map,
-  machine-readable graph JSON, and findings report. Use when onboarding to the
-  skill family, tracing issue-to-merge flow, or giving agents context to improve
-  factory wiring. Regenerate outputs after editing factory.yaml.
+  Factory-agnostic visualizer: read a factory config YAML and generate an
+  interactive skill/workflow map, JSON graph, and findings report. Use when
+  onboarding to any skills-based software factory, tracing end-to-end flow, or
+  giving agents context to improve factory wiring. Regenerate after config changes.
 ---
 
 # Factory View
 
-Read-only map of skills, states, and documented transitions. **Do not hand-edit**
-`output/`; regenerate from YAML.
+Read-only map of skills, states, and documented transitions for **any** factory
+described in YAML. **Do not hand-edit** generated `output/`; rerun the generator.
 
 ## When to use
 
-- Developer or agent needs a **start-to-end mental model** of issue delivery, PR
-  merge, task-level work, grilling, UX, or domain paths.
-- After changing skills upstream, **reconcile `factory.yaml`** and regenerate.
-- Agents should read `output/factory-graph.json` and `output/factory-findings.md`
+- Onboard to a skills repo with a clear start-to-end mental model.
+- After workflow changes, update the factory **config** and regenerate.
+- Agents read `output/factory-graph.json` and `output/factory-findings.md`
   before proposing factory improvements.
+
+## Setup in a new factory
+
+1. Copy the `factory-view/` folder into the skills repository.
+2. Author a config (see [config schema](references/config-schema.md)):
+   - `factory-view/factory.yaml`, or
+   - `factory-view/configs/<your-factory>.yaml`
+3. Set `meta.repository_root` relative to the config file so it points at the
+   skills repo root.
+4. Regenerate and commit config + `output/` (if you check in artifacts).
+
+This repo includes an example: `configs/engineering-skills.yaml`.
 
 ## Regenerate
 
-From the repository root:
+From the skills repository root:
 
 ```bash
-python3 factory-view/scripts/generate_factory_view.py
+python3 factory-view/scripts/generate_factory_view.py \
+  --config factory-view/configs/engineering-skills.yaml
 ```
 
-Uses PyYAML when installed; otherwise parses YAML via Ruby `psych` (macOS default).
-Optional: `pip install -r factory-view/scripts/requirements.txt`
+Options:
 
-Artifacts (committed):
+| Flag | Purpose |
+|------|---------|
+| `--config` | Factory YAML (default: `factory.yaml` or example config) |
+| `--output` | Output directory (default: `factory-view/output`) |
+| `--repo-root` | Override `meta.repository_root` |
+| `--vendor` | Path to bundled `cytoscape.min.js` |
+
+Uses PyYAML when installed; otherwise Ruby `psych`. Optional:
+`pip install -r factory-view/scripts/requirements.txt`
+
+## Artifacts
 
 | File | Purpose |
 |------|---------|
-| `output/factory-map.html` | Interactive diagram (open in a browser) |
-| `output/factory-graph.json` | Nodes, edges, SKILL metadata for agents |
-| `output/factory-findings.md` | Reachability, loops, overlaps, drift |
-
-Open the map:
+| `output/factory-map.html` | Interactive diagram |
+| `output/factory-graph.json` | Nodes, edges, manifest metadata for agents |
+| `output/factory-findings.md` | Reachability, drift, loops, overlaps |
 
 ```bash
 open factory-view/output/factory-map.html
 ```
 
-The HTML loads `../vendor/cytoscape.min.js` relative to `output/`.
+The HTML references `cytoscape.min.js` via a path relative to `--output` and
+`--vendor` (defaults work when both live under `factory-view/`).
 
 ## Source of truth
 
-- **`factory-view/factory.yaml`** — skills, states, transitions, loops, and
-  `evidence` paths. Add or change edges only with a repo citation.
-- Skill bodies remain in each skill’s `SKILL.md` and `agents/openai.yaml`; the
-  generator embeds current frontmatter and agent YAML into the JSON and click panel.
+- **Your factory config YAML** — nodes, transitions, `evidence`, `meta` for
+  discovery and drift checks.
+- Skill bodies stay in each skill directory; the generator reads
+  `meta.skill_layout.manifest` and optional `agent_config` paths.
 
-## Editing the map
-
-1. Update `factory.yaml` (nodes, transitions, `optional`, `similar_to`, paths).
-2. Run the generator.
-3. Review `factory-findings.md` for unreachable skills or dead ends.
-4. Commit `factory.yaml` and `output/` together.
-
-Do **not** modify existing skills when extending the factory view; suggest
-improvements in findings or issues instead.
-
-## Diagram UX
-
-- **Path filters** (header): All paths, Issue delivery, Task, PR merge, etc.
-- **Legend**: start, skill, state, end, optional (dashed).
-- **Click a node**: purpose, transitions, SKILL frontmatter, `openai.yaml`.
-- Pan and zoom on the Cytoscape canvas.
+Do not modify unrelated skills when extending the view; record suggestions in
+findings or issues.

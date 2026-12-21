@@ -1,0 +1,826 @@
+# Example factory map for the engineering-skills repository.
+# Copy factory-view into any skills repo and add your own configs/<name>.yaml.
+meta:
+  version: 1
+  title: Engineering Skills Factory
+  # Resolved relative to this config file (factory-view/configs/).
+  repository_root: ../..
+  skill_layout:
+    manifest: SKILL.md
+    agent_config: agents/openai.yaml
+  skills_discovery:
+    mode: top_level_dirs
+    exclude_dirs: [factory-view, .git]
+  index:
+    enabled: true
+    type: readme_section
+    path: README.md
+    section_header: "## Included skills"
+    item_pattern: "`([a-z0-9-]+)`"
+  exclude_skills: [factory-view]
+  retired_skills: [feature-walkthrough]
+  findings:
+    dead_end_note: >-
+      Companion and analysis skills are composed by orchestrators; return edges
+      may be marked optional.
+    workflow_overlaps:
+      - >-
+        `pull-request-review` vs `pr-review-and-fix` — interactive adjudication
+        vs autonomous correction ownership; latter replaces ordinary
+        issue-delivery handoff for in-scope fixes.
+    suggestions:
+      - >-
+        Keep the factory config as the machine-readable spine; cite evidence on
+        every new transition when skills change.
+      - >-
+        Align README “Included skills” with install bundles (e.g. engineering-effect).
+      - >-
+        Encode human-gated delivery as explicit branches when automation is disabled.
+      - >-
+        Fail CI when a discovered skill directory has no graph node.
+
+paths:
+  issue_delivery:
+    label: Issue delivery
+    description: Formal issue from idea through verified merge.
+  task_level:
+    label: Task (no issue)
+    description: Bounded work under engineering-for-certainty without issue-review.
+  pr_review_merge:
+    label: PR review-to-merge
+    description: Explicit pull-request-review through merge gates.
+  pr_autofix:
+    label: PR review and fix
+    description: Autonomous pr-review-and-fix on an open PR.
+  grill:
+    label: Grilling
+    description: Explicit decision stress-testing entry points.
+  ux:
+    label: UX design
+    description: Design and audit without implementation.
+  domain:
+    label: Domain modeling
+    description: CONTEXT.md and ADR maintenance.
+
+loops:
+  - id: loop:checkpoint_auto_correct
+    label: Checkpoint AUTO_CORRECT
+    nodes: ["state:checkpoint_review", "skill:issue-delivery"]
+    entry_trigger: AUTO_CORRECT
+    exit_trigger: CLEAN
+    evidence: issue-review/references/review-checkpoint-planning.md
+  - id: loop:delivery_correction
+    label: Delivery correction cycle
+    nodes: ["state:correction_cycle", "skill:issue-delivery", "skill:code-review"]
+    entry_trigger: AUTO_CORRECT finding route
+    exit_trigger: clean review head or USER_DECISION escalation
+    evidence: issue-delivery/SKILL.md
+  - id: loop:ci_repair
+    label: CI repair
+    nodes: ["state:ci_followthrough", "skill:issue-delivery"]
+    entry_trigger: attributable CI failure on current PR head
+    exit_trigger: green required checks or BLOCKED
+    evidence: issue-delivery/SKILL.md
+  - id: loop:review_to_merge_correct
+    label: Review-to-merge correction batch
+    nodes: ["skill:pull-request-review", "skill:issue-review", "skill:issue-delivery"]
+    entry_trigger: AUTO_CORRECT queue batch
+    exit_trigger: revalidated head and recomputed queue
+    evidence: pull-request-review/references/review-to-merge.md
+  - id: loop:decision_queue
+    label: Decision queue
+    nodes: ["skill:grilling"]
+    entry_trigger: unresolved user-owned decision
+    exit_trigger: explicit user disposition
+    evidence: grilling/SKILL.md
+  - id: loop:review_finding_queue
+    label: Review finding queue (direct code-review)
+    nodes: ["skill:code-review"]
+    entry_trigger: verified finding presented
+    exit_trigger: disposition per finding
+    evidence: code-review/SKILL.md
+
+nodes:
+  - id: start:formal_issue
+    kind: start
+    label: Request with formal issue path
+    paths: [issue_delivery]
+
+  - id: start:task_level
+    kind: start
+    label: Bounded task without issue
+    paths: [task_level]
+
+  - id: start:pr_review_merge
+    kind: start
+    label: Explicit PR review-to-merge request
+    paths: [pr_review_merge]
+
+  - id: start:pr_autofix
+    kind: start
+    label: Explicit PR review-and-fix request
+    paths: [pr_autofix]
+
+  - id: start:grill_me
+    kind: start
+    label: Invoke grill-me
+    paths: [grill]
+
+  - id: start:grill_with_docs
+    kind: start
+    label: Invoke grill-with-docs
+    paths: [grill, domain]
+
+  - id: start:ux
+    kind: start
+    label: UX design or audit request
+    paths: [ux]
+
+  - id: start:domain
+    kind: start
+    label: Domain model / CONTEXT work
+    paths: [domain]
+
+  - id: skill:engineering-for-certainty
+    kind: skill
+    skill_dir: engineering-for-certainty
+    required: true
+    role: doctrine
+    purpose: Core risk-scaled implementation, verification, and handoff doctrine.
+    similar_to: []
+    paths: [issue_delivery, task_level, pr_review_merge, pr_autofix]
+
+  - id: skill:engineering-observability
+    kind: skill
+    skill_dir: engineering-observability
+    required: false
+    role: companion
+    purpose: Operational telemetry when work touches logs, metrics, traces, or audits.
+    similar_to: ["skill:engineering-resilience", "skill:engineering-auth-security"]
+    paths: [issue_delivery, task_level, pr_review_merge, pr_autofix]
+    implicit_invocation: true
+
+  - id: skill:engineering-resilience
+    kind: skill
+    skill_dir: engineering-resilience
+    required: false
+    role: companion
+    purpose: Retries, idempotency, and async integration resilience.
+    similar_to: ["skill:engineering-observability"]
+    paths: [issue_delivery, task_level, pr_review_merge, pr_autofix]
+    implicit_invocation: true
+
+  - id: skill:engineering-auth-security
+    kind: skill
+    skill_dir: engineering-auth-security
+    required: false
+    role: companion
+    purpose: Auth, sessions, permissions, and security boundaries.
+    similar_to: ["skill:engineering-observability"]
+    paths: [issue_delivery, task_level, pr_review_merge, pr_autofix]
+    implicit_invocation: true
+
+  - id: skill:engineering-frontend
+    kind: skill
+    skill_dir: engineering-frontend
+    required: false
+    role: companion
+    purpose: Frontend implementation, design conformance, and preview review.
+    similar_to: ["skill:ui-ux-design"]
+    paths: [issue_delivery, task_level, pr_review_merge, pr_autofix]
+    implicit_invocation: true
+
+  - id: skill:engineering-effect
+    kind: skill
+    skill_dir: engineering-effect
+    required: false
+    role: companion
+    purpose: Effect-specific services, Schema, Layers, and testing in Effect projects.
+    similar_to: ["skill:engineering-for-certainty"]
+    paths: [issue_delivery, task_level, pr_review_merge, pr_autofix]
+    implicit_invocation: true
+
+  - id: skill:code-review
+    kind: skill
+    skill_dir: code-review
+    required: false
+    role: analysis
+    purpose: Read-only evidence-verified findings; composing workflows own routes.
+    similar_to: ["skill:pull-request-review"]
+    paths: [issue_delivery, pr_review_merge, pr_autofix]
+    implicit_invocation: true
+
+  - id: skill:issue-review
+    kind: skill
+    skill_dir: issue-review
+    required: false
+    role: orchestration
+    purpose: Planning Agent; implementation-ready issues and branch contracts.
+    similar_to: ["skill:issue-delivery"]
+    paths: [issue_delivery, pr_review_merge, pr_autofix]
+
+  - id: skill:issue-delivery
+    kind: skill
+    skill_dir: issue-delivery
+    required: false
+    role: orchestration
+    purpose: Delivery Operator from approved issue through merge and tracking.
+    similar_to: ["skill:issue-review", "skill:pr-review-and-fix"]
+    paths: [issue_delivery, pr_review_merge]
+
+  - id: skill:pull-request-creation
+    kind: skill
+    skill_dir: pull-request-creation
+    required: false
+    role: publication
+    purpose: Publish verified work as a truthful GitHub pull request.
+    similar_to: []
+    paths: [issue_delivery, task_level, pr_review_merge, pr_autofix]
+
+  - id: skill:pull-request-review
+    kind: skill
+    skill_dir: pull-request-review
+    required: false
+    role: github
+    purpose: PR analysis, review-to-merge coordination, post-merge human review.
+    similar_to: ["skill:pr-review-and-fix", "skill:code-review"]
+    paths: [issue_delivery, pr_review_merge]
+
+  - id: skill:pr-review-and-fix
+    kind: skill
+    skill_dir: pr-review-and-fix
+    required: false
+    role: orchestration
+    purpose: Autonomous open-PR review, correction, and verified merge.
+    similar_to: ["skill:pull-request-review", "skill:issue-delivery"]
+    paths: [pr_autofix]
+
+  - id: skill:grilling
+    kind: skill
+    skill_dir: grilling
+    required: false
+    role: decision
+    purpose: Dependency-aware decision protocol (often composed, not invoked alone).
+    similar_to: ["skill:grill-me", "skill:grill-with-docs"]
+    paths: [issue_delivery, pr_review_merge, grill]
+    implicit_invocation: true
+
+  - id: skill:grill-me
+    kind: skill
+    skill_dir: grill-me
+    required: false
+    role: entry
+    purpose: Explicit grilling session without domain-document updates.
+    similar_to: ["skill:grill-with-docs", "skill:grilling"]
+    paths: [grill]
+    implicit_invocation: false
+
+  - id: skill:grill-with-docs
+    kind: skill
+    skill_dir: grill-with-docs
+    required: false
+    role: entry
+    purpose: Grilling while maintaining CONTEXT.md and ADRs via domain-modeling.
+    similar_to: ["skill:grill-me", "skill:domain-modeling"]
+    paths: [grill, domain]
+    implicit_invocation: false
+
+  - id: skill:domain-modeling
+    kind: skill
+    skill_dir: domain-modeling
+    required: false
+    role: domain
+    purpose: Sharpen ubiquitous language and record ADRs.
+    similar_to: ["skill:grill-with-docs"]
+    paths: [domain, grill]
+    implicit_invocation: true
+
+  - id: skill:ui-ux-design
+    kind: skill
+    skill_dir: ui-ux-design
+    required: false
+    role: ux
+    purpose: UX, visual design, and microcopy; not implementation.
+    similar_to: ["skill:engineering-frontend"]
+    paths: [ux]
+    implicit_invocation: true
+
+  - id: state:approved_issue
+    kind: state
+    label: Approved implementation-ready issue
+    paths: [issue_delivery]
+
+  - id: state:implementation_context
+    kind: state
+    label: Implementation worktree established
+    paths: [issue_delivery]
+
+  - id: state:checkpoint_review
+    kind: state
+    label: Checkpoint frozen head under review
+    paths: [issue_delivery]
+
+  - id: state:correction_cycle
+    kind: state
+    label: Authorized correction and revalidation
+    paths: [issue_delivery, pr_review_merge, pr_autofix]
+
+  - id: state:integration_review
+    kind: state
+    label: Final integration review (full issue diff)
+    paths: [issue_delivery]
+
+  - id: state:pr_publication
+    kind: state
+    label: Pull request created or updated
+    paths: [issue_delivery, task_level, pr_review_merge, pr_autofix]
+
+  - id: state:ci_followthrough
+    kind: state
+    label: Required CI terminal for PR head
+    paths: [issue_delivery, pr_review_merge, pr_autofix]
+
+  - id: state:merge_gates
+    kind: state
+    label: Merge-gate verification
+    paths: [issue_delivery, pr_review_merge, pr_autofix]
+
+  - id: state:human_gated
+    kind: state
+    label: Human-gated delivery (no auto-correction)
+    paths: [issue_delivery]
+    optional_note: Only when issue Review Loop Contract disables automatic delivery.
+
+  - id: end:merged_shipped
+    kind: end
+    label: Verified merge and authorized release follow-through
+    paths: [issue_delivery, pr_review_merge, pr_autofix]
+
+  - id: end:narrower_handoff
+    kind: end
+    label: Explicit narrower boundary (no merge claimed)
+    paths: [issue_delivery, task_level, pr_review_merge]
+
+  - id: end:review_readonly
+    kind: end
+    label: PR review without shipping authority
+    paths: [pr_review_merge]
+
+  - id: end:decisions_closeout
+    kind: end
+    label: Decision closeout / shared understanding
+    paths: [grill]
+
+  - id: end:ux_deliverable
+    kind: end
+    label: Design or audit deliverable
+    paths: [ux]
+
+  - id: end:domain_recorded
+    kind: end
+    label: CONTEXT / ADR updates recorded
+    paths: [domain]
+
+transitions:
+  - id: tr:start_formal_to_issue_review
+    from: start:formal_issue
+    to: skill:issue-review
+    trigger: invoke:$issue-review
+    paths: [issue_delivery]
+    evidence: README.md
+
+  - id: tr:issue_review_to_grilling
+    from: skill:issue-review
+    to: skill:grilling
+    trigger: unresolved user-owned decisions in planning
+    paths: [issue_delivery]
+    evidence: issue-review/SKILL.md
+
+  - id: tr:grilling_return_issue_review
+    from: skill:grilling
+    to: skill:issue-review
+    trigger: decision disposition advances frontier
+    paths: [issue_delivery]
+    evidence: issue-review/SKILL.md
+
+  - id: tr:issue_review_triggers_companions
+    from: skill:issue-review
+    to: skill:engineering-observability
+    trigger: issue touches observability surface
+    paths: [issue_delivery]
+    evidence: issue-review/SKILL.md
+    optional: true
+
+  - id: tr:issue_review_triggers_resilience
+    from: skill:issue-review
+    to: skill:engineering-resilience
+    trigger: issue touches resilience surface
+    paths: [issue_delivery]
+    evidence: issue-review/SKILL.md
+    optional: true
+
+  - id: tr:issue_review_triggers_auth
+    from: skill:issue-review
+    to: skill:engineering-auth-security
+    trigger: issue touches auth/security surface
+    paths: [issue_delivery]
+    evidence: issue-review/SKILL.md
+    optional: true
+
+  - id: tr:issue_review_triggers_frontend
+    from: skill:issue-review
+    to: skill:engineering-frontend
+    trigger: issue touches frontend surface
+    paths: [issue_delivery]
+    evidence: issue-review/SKILL.md
+    optional: true
+
+  - id: tr:issue_review_to_approved
+    from: skill:issue-review
+    to: state:approved_issue
+    trigger: final issue write and Approved Issue Commit on implementation branch
+    paths: [issue_delivery]
+    evidence: issue-review/SKILL.md
+
+  - id: tr:approved_to_issue_delivery
+    from: state:approved_issue
+    to: skill:issue-delivery
+    trigger: invoke:$issue-delivery
+    paths: [issue_delivery]
+    evidence: README.md
+
+  - id: tr:human_gated_branch
+    from: state:approved_issue
+    to: state:human_gated
+    trigger: Review Loop Contract disables $issue-delivery automation
+    paths: [issue_delivery]
+    evidence: issue-review/references/review-loop-template.md
+    optional: true
+
+  - id: tr:human_gated_manual_end
+    from: state:human_gated
+    to: end:narrower_handoff
+    trigger: human-gated delivery; no automatic merge path
+    paths: [issue_delivery]
+    evidence: issue-review/references/review-loop-template.md
+    optional: true
+
+  - id: tr:delivery_establish_context
+    from: skill:issue-delivery
+    to: state:implementation_context
+    trigger: verify worktree and Approved Issue Commit
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+
+  - id: tr:delivery_loads_efc
+    from: skill:issue-delivery
+    to: skill:engineering-for-certainty
+    trigger: load required doctrine for implementation
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+
+  - id: tr:delivery_optional_pr_reserve
+    from: state:implementation_context
+    to: skill:pull-request-creation
+    trigger: PR Identity Reservation when bookkeeping needs URL
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+    optional: true
+
+  - id: tr:delivery_to_checkpoint
+    from: state:implementation_context
+    to: state:checkpoint_review
+    trigger: issue defines multiple review checkpoints
+    paths: [issue_delivery]
+    evidence: issue-delivery/references/checkpoint-delivery.md
+    optional: true
+
+  - id: tr:delivery_single_unit_to_integration
+    from: state:implementation_context
+    to: state:integration_review
+    trigger: no separate checkpoints (one delivery unit)
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+    optional: true
+
+  - id: tr:checkpoint_to_code_review
+    from: state:checkpoint_review
+    to: skill:code-review
+    trigger: Extensive, explicit gate, or checkpoint requires independence
+    paths: [issue_delivery]
+    evidence: issue-delivery/references/checkpoint-delivery.md
+    optional: true
+
+  - id: tr:checkpoint_clean_next
+    from: state:checkpoint_review
+    to: state:integration_review
+    trigger: CLEAN after last checkpoint
+    paths: [issue_delivery]
+    evidence: issue-review/references/review-checkpoint-planning.md
+
+  - id: tr:checkpoint_auto_correct_loop
+    from: state:checkpoint_review
+    to: state:correction_cycle
+    trigger: AUTO_CORRECT
+    paths: [issue_delivery]
+    evidence: issue-review/references/review-checkpoint-planning.md
+
+  - id: tr:correction_back_checkpoint
+    from: state:correction_cycle
+    to: state:checkpoint_review
+    trigger: revalidated and re-reviewed same checkpoint
+    paths: [issue_delivery]
+    evidence: issue-delivery/references/checkpoint-delivery.md
+
+  - id: tr:integration_code_review
+    from: state:integration_review
+    to: skill:code-review
+    trigger: Extensive or explicit independent gate on full diff
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+    optional: true
+
+  - id: tr:integration_to_pr
+    from: state:integration_review
+    to: state:pr_publication
+    trigger: invoke:$pull-request-creation (publication authorized)
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+
+  - id: tr:pr_to_ci
+    from: state:pr_publication
+    to: state:ci_followthrough
+    trigger: monitor required automated checks
+    paths: [issue_delivery, task_level, pr_review_merge, pr_autofix]
+    evidence: issue-delivery/SKILL.md
+
+  - id: tr:ci_to_merge_gates
+    from: state:ci_followthrough
+    to: state:merge_gates
+    trigger: green required checks on current head
+    paths: [issue_delivery, pr_review_merge, pr_autofix]
+    evidence: pull-request-review/references/review-to-merge.md
+
+  - id: tr:delivery_to_pr_review_merge
+    from: state:merge_gates
+    to: skill:pull-request-review
+    trigger: operator owns merge; Review-to-Merge Mode
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+    optional: true
+
+  - id: tr:merge_to_end_shipped
+    from: state:merge_gates
+    to: end:merged_shipped
+    trigger: verified merge and release follow-through
+    paths: [issue_delivery, pr_review_merge, pr_autofix]
+    evidence: issue-delivery/SKILL.md
+
+  - id: tr:publication_blocked
+    from: state:integration_review
+    to: end:narrower_handoff
+    trigger: publication boundary disables push/PR
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+    optional: true
+
+  - id: tr:task_start_efc
+    from: start:task_level
+    to: skill:engineering-for-certainty
+    trigger: task-level implementation without formal issue
+    paths: [task_level]
+    evidence: issue-delivery/SKILL.md
+
+  - id: tr:task_to_pr_creation
+    from: skill:engineering-for-certainty
+    to: skill:pull-request-creation
+    trigger: verified completed task work
+    paths: [task_level]
+    evidence: README.md
+
+  - id: tr:pr_creation_to_publication_state
+    from: skill:pull-request-creation
+    to: state:pr_publication
+    trigger: PR created or readiness updated on remote
+    paths: [issue_delivery, task_level, pr_review_merge, pr_autofix]
+    evidence: pull-request-creation/SKILL.md
+
+  - id: tr:companion_return_delivery
+    from: skill:engineering-observability
+    to: skill:issue-delivery
+    trigger: composed companion; operator retains control
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+    optional: true
+
+  - id: tr:companion_return_delivery_resilience
+    from: skill:engineering-resilience
+    to: skill:issue-delivery
+    trigger: composed companion; operator retains control
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+    optional: true
+
+  - id: tr:companion_return_delivery_auth
+    from: skill:engineering-auth-security
+    to: skill:issue-delivery
+    trigger: composed companion; operator retains control
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+    optional: true
+
+  - id: tr:companion_return_delivery_frontend
+    from: skill:engineering-frontend
+    to: skill:issue-delivery
+    trigger: composed companion; operator retains control
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+    optional: true
+
+  - id: tr:companion_return_delivery_effect
+    from: skill:engineering-effect
+    to: skill:issue-delivery
+    trigger: composed companion; operator retains control
+    paths: [issue_delivery, task_level]
+    evidence: engineering-for-certainty/SKILL.md
+    optional: true
+
+  - id: tr:code_review_return_delivery
+    from: skill:code-review
+    to: skill:issue-delivery
+    trigger: composing delivery mode; verdict returned to operator
+    paths: [issue_delivery]
+    evidence: code-review/SKILL.md
+    optional: true
+
+  - id: tr:code_review_return_pr_autofix
+    from: skill:code-review
+    to: skill:pr-review-and-fix
+    trigger: composing delivery mode; verdict returned to operator
+    paths: [pr_autofix]
+    evidence: pr-review-and-fix/SKILL.md
+    optional: true
+
+  - id: tr:code_review_return_pr_merge
+    from: skill:code-review
+    to: skill:pull-request-review
+    trigger: analysis complete; findings to composing PR review workflow
+    paths: [pr_review_merge]
+    evidence: pull-request-review/SKILL.md
+    optional: true
+
+  - id: tr:task_pr_to_narrower_or_shipped
+    from: state:pr_publication
+    to: end:narrower_handoff
+    trigger: task completes at PR ready without merge handoff
+    paths: [task_level]
+    evidence: pull-request-creation/SKILL.md
+    optional: true
+
+  - id: tr:pr_merge_start
+    from: start:pr_review_merge
+    to: skill:pull-request-review
+    trigger: explicit review-to-merge invocation
+    paths: [pr_review_merge]
+    evidence: README.md
+
+  - id: tr:pr_merge_code_review
+    from: skill:pull-request-review
+    to: skill:code-review
+    trigger: Extensive, explicit gate, or explicit review request
+    paths: [pr_review_merge]
+    evidence: pull-request-review/references/review-to-merge.md
+    optional: true
+
+  - id: tr:pr_merge_auto_correct
+    from: skill:pull-request-review
+    to: skill:issue-review
+    trigger: AUTO_CORRECT batch; verify governing issue
+    paths: [pr_review_merge]
+    evidence: pull-request-review/references/review-to-merge.md
+    optional: true
+
+  - id: tr:pr_merge_issue_delivery_correct
+    from: skill:issue-review
+    to: skill:issue-delivery
+    trigger: authorized correction implementation on PR branch
+    paths: [pr_review_merge]
+    evidence: pull-request-review/references/review-to-merge.md
+    optional: true
+
+  - id: tr:pr_merge_user_decision_grill
+    from: skill:pull-request-review
+    to: skill:grilling
+    trigger: USER_DECISION
+    paths: [pr_review_merge]
+    evidence: pull-request-review/references/review-to-merge.md
+    optional: true
+
+  - id: tr:pr_merge_readonly_end
+    from: skill:pull-request-review
+    to: end:review_readonly
+    trigger: generic PR review without merge authorization
+    paths: [pr_review_merge]
+    evidence: pull-request-review/SKILL.md
+    optional: true
+
+  - id: tr:pr_autofix_start
+    from: start:pr_autofix
+    to: skill:pr-review-and-fix
+    trigger: explicit pr-review-and-fix invocation
+    paths: [pr_autofix]
+    evidence: README.md
+
+  - id: tr:pr_autofix_code_review
+    from: skill:pr-review-and-fix
+    to: skill:code-review
+    trigger: composing delivery mode analysis
+    paths: [pr_autofix]
+    evidence: pr-review-and-fix/SKILL.md
+
+  - id: tr:pr_autofix_to_pr_creation
+    from: skill:pr-review-and-fix
+    to: skill:pull-request-creation
+    trigger: reconcile PR after corrections
+    paths: [pr_autofix]
+    evidence: pr-review-and-fix/SKILL.md
+    optional: true
+
+  - id: tr:grill_me_entry
+    from: start:grill_me
+    to: skill:grill-me
+    trigger: invoke:$grill-me
+    paths: [grill]
+    evidence: grill-me/SKILL.md
+
+  - id: tr:grill_me_loads_grilling
+    from: skill:grill-me
+    to: skill:grilling
+    trigger: load protocol
+    paths: [grill]
+    evidence: grill-me/SKILL.md
+
+  - id: tr:grill_with_docs_entry
+    from: start:grill_with_docs
+    to: skill:grill-with-docs
+    trigger: invoke:$grill-with-docs
+    paths: [grill]
+    evidence: grill-with-docs/SKILL.md
+
+  - id: tr:grill_with_docs_domain
+    from: skill:grill-with-docs
+    to: skill:domain-modeling
+    trigger: maintain CONTEXT and ADRs during grilling
+    paths: [grill, domain]
+    evidence: grill-with-docs/SKILL.md
+
+  - id: tr:grill_closeout
+    from: skill:grilling
+    to: end:decisions_closeout
+    trigger: frontier decisions settled
+    paths: [grill]
+    evidence: grill-me/SKILL.md
+
+  - id: tr:ux_start
+    from: start:ux
+    to: skill:ui-ux-design
+    trigger: UX design or audit request
+    paths: [ux]
+    evidence: ui-ux-design/SKILL.md
+
+  - id: tr:ux_end
+    from: skill:ui-ux-design
+    to: end:ux_deliverable
+    trigger: design or audit complete
+    paths: [ux]
+    evidence: ui-ux-design/SKILL.md
+
+  - id: tr:domain_start
+    from: start:domain
+    to: skill:domain-modeling
+    trigger: domain modeling request
+    paths: [domain]
+    evidence: domain-modeling/SKILL.md
+
+  - id: tr:domain_end
+    from: skill:domain-modeling
+    to: end:domain_recorded
+    trigger: accepted terms or ADR recorded
+    paths: [domain]
+    evidence: domain-modeling/SKILL.md
+
+  - id: tr:delivery_return_issue_review
+    from: skill:issue-delivery
+    to: skill:issue-review
+    trigger: issue not ready or user asks to revise issue
+    paths: [issue_delivery]
+    evidence: issue-delivery/SKILL.md
+    optional: true
+
+  - id: tr:efc_triggers_effect
+    from: skill:engineering-for-certainty
+    to: skill:engineering-effect
+    trigger: Effect project work
+    paths: [issue_delivery, task_level]
+    evidence: engineering-for-certainty/SKILL.md
+    optional: true
