@@ -67,10 +67,9 @@ open factory-view/output/factory-map.html
 The HTML references `cytoscape.min.js` via a path relative to `--output` and
 `--vendor` (defaults work when both live under `factory-view/`).
 
-The map uses a UML-style state diagram: round-rectangle states/skills, initial
-(filled dot) and final (ring) markers, and red arrows labeled with transition
-triggers. Pick a single path in the header to simplify a busy graph. **Dark mode /
-Light mode** follows your last choice (stored in the browser) or system preference.
+The map opens on one workflow (not “Overview”) with fit-to-view, zoom controls,
+optional transition labels, and a guided details panel. **Dark / light mode** and
+last workflow choice are remembered in the browser.
 
 ## Source of truth
 

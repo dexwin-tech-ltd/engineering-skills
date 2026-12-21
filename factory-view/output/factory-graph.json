@@ -40,7 +40,7 @@
       ]
     },
     "config_path": "factory-view/configs/engineering-skills.yaml",
-    "generated_at": "2026-12-21T21:37:07.125869+00:00",
+    "generated_at": "2026-12-21T21:39:40.783387+00:00",
     "generator": "factory-view/scripts/generate_factory_view.py"
   },
   "paths": {

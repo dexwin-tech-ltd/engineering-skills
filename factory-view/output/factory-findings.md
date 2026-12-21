@@ -1,6 +1,6 @@
 # Factory view findings
 
-Generated: 2026-12-21 21:37 UTC
+Generated: 2026-12-21 21:39 UTC
 
 Config: `factory-view/configs/engineering-skills.yaml` · Repo root: `/Users/mac/Documents/Dexwin/engineering-skills`
 

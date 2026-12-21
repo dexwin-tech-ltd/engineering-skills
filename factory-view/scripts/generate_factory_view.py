@@ -546,115 +546,346 @@ def render_html(
   </script>
   <style>
     :root, [data-theme="light"] {{
-      --bg: #f6f8fa;
+      --bg: #eef1f4;
       --panel: #ffffff;
-      --canvas: #f6f8fa;
-      --text: #1f2328;
-      --muted: #656d76;
-      --accent: #0969da;
-      --border: #d0d7de;
-      --code-bg: #f6f8fa;
+      --canvas: #f8fafc;
+      --text: #1a1f24;
+      --muted: #5c6570;
+      --accent: #0b5cab;
+      --accent-soft: rgba(11, 92, 171, 0.12);
+      --border: #d8dee5;
+      --code-bg: #f3f5f7;
+      --banner-bg: #fff8e6;
+      --banner-border: #e8c96a;
+      --shadow: 0 8px 24px rgba(26, 31, 36, 0.08);
       --swatch-state-bg: #ffffff;
-      --swatch-state-border: #0969da;
+      --swatch-state-border: #0b5cab;
     }}
     [data-theme="dark"] {{
-      --bg: #0f1419;
-      --panel: #1a2332;
-      --canvas: #12151c;
-      --text: #e7ecf3;
-      --muted: #9aa8bc;
+      --bg: #0c0f14;
+      --panel: #151a22;
+      --canvas: #0f1318;
+      --text: #e8edf2;
+      --muted: #9aa6b2;
       --accent: #6cb6ff;
-      --border: #2d3a4f;
-      --code-bg: #0c1018;
+      --accent-soft: rgba(108, 182, 255, 0.14);
+      --border: #2a3340;
+      --code-bg: #0a0d12;
+      --banner-bg: #1c1810;
+      --banner-border: #6b5a2a;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       --swatch-state-bg: #1a2332;
       --swatch-state-border: #58a6ff;
     }}
     * {{ box-sizing: border-box; }}
     body {{
       margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }}
     header {{
-      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: color-mix(in srgb, var(--panel) 88%, transparent);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+      padding: 14px 18px 12px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 12px;
-      align-items: center;
     }}
-    h1 {{ font-size: 1rem; font-weight: 600; margin: 0; }}
-    #path-filters {{ display: flex; flex-wrap: wrap; gap: 6px; }}
-    button.filter {{
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 6px;
-      cursor: pointer;
+  .top-bar {{
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }}
+    .brand h1 {{
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }}
+    .brand p {{
+      margin: 4px 0 0;
       font-size: 0.8rem;
+      color: var(--muted);
+      max-width: 36rem;
+      line-height: 1.4;
     }}
-    button.filter.active {{ border-color: var(--accent); color: var(--accent); }}
-    main {{ flex: 1; display: flex; min-height: 0; }}
-    #cy {{ flex: 1; min-width: 0; background: var(--canvas); }}
-    aside {{
-      width: min(420px, 42vw);
-      border-left: 1px solid var(--border);
-      background: var(--panel);
-      overflow: auto;
-      padding: 14px 16px;
-      font-size: 0.82rem;
-      line-height: 1.45;
+    .toolbar-actions {{
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
     }}
-    aside h2 {{ margin: 0 0 8px; font-size: 0.95rem; }}
-    aside .muted {{ color: var(--muted); }}
-    pre {{
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px;
-      border-radius: 6px;
-      overflow: auto;
+    .workflow-row {{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }}
+    .workflow-label {{
       font-size: 0.72rem;
-      white-space: pre-wrap;
-      word-break: break-word;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      flex-shrink: 0;
+    }}
+    #path-filters {{
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+      flex: 1;
+      min-width: 0;
+    }}
+    button.btn {{
+      font: inherit;
+      cursor: pointer;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }}
+    button.btn:hover {{
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    }}
+    button.btn:focus-visible {{
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }}
+    button.btn.active {{
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }}
+    [data-theme="dark"] button.btn.active {{ color: #0c0f14; }}
+    button.btn.ghost {{
+      background: transparent;
     }}
     .legend {{
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.75rem;
+      gap: 12px 16px;
+      font-size: 0.72rem;
       color: var(--muted);
     }}
     .swatch {{
       display: inline-block;
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 2px;
-      margin-right: 4px;
+      margin-right: 5px;
       vertical-align: middle;
     }}
     .swatch-state {{
       background: var(--swatch-state-bg);
       border: 2px solid var(--swatch-state-border);
     }}
-    .empty {{ color: var(--muted); font-style: italic; }}
-    #theme-toggle {{ margin-left: auto; }}
-    .header-row {{ display: flex; flex-wrap: wrap; gap: 12px; align-items: center; width: 100%; }}
+    #path-banner {{
+      display: none;
+      font-size: 0.8rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--banner-bg);
+      border: 1px solid var(--banner-border);
+      color: var(--text);
+      line-height: 1.35;
+    }}
+    #path-banner.visible {{ display: block; }}
+    main {{ flex: 1; display: flex; min-height: 0; }}
+    .canvas-wrap {{
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      background: var(--canvas);
+    }}
+    #cy {{ width: 100%; height: 100%; }}
+    .map-controls {{
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      box-shadow: var(--shadow);
+    }}
+    .map-controls button.btn {{
+      padding: 6px 10px;
+      border-radius: 8px;
+      min-width: 2.25rem;
+    }}
+    label.chk {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 4px;
+    }}
+    aside {{
+      width: min(400px, 40vw);
+      border-left: 1px solid var(--border);
+      background: var(--panel);
+      overflow: auto;
+      padding: 18px 18px 28px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }}
+    aside .panel-title {{
+      margin: 0 0 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }}
+    aside h2 {{
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }}
+    aside .muted {{ color: var(--muted); font-size: 0.8rem; }}
+    aside .badge {{
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }}
+    aside .lead {{
+      margin: 0 0 16px;
+      color: var(--text);
+    }}
+    aside section {{ margin-bottom: 18px; }}
+    aside section h3 {{
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }}
+    aside ul {{
+      margin: 0;
+      padding-left: 1.1rem;
+    }}
+    aside li {{ margin-bottom: 6px; }}
+    aside li code {{
+      font-size: 0.76rem;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }}
+    .empty-state {{
+      margin-top: 8px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      background: color-mix(in srgb, var(--code-bg) 80%, transparent);
+    }}
+    .empty-state ol {{
+      margin: 10px 0 0;
+      padding-left: 1.2rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }}
+    .empty-state li {{ margin-bottom: 8px; }}
+    pre {{
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow: auto;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 0;
+    }}
+    details.yaml-block {{
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 10px 8px;
+      margin-top: 8px;
+      background: var(--code-bg);
+    }}
+    details.yaml-block summary {{
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 10px 0;
+    }}
+    details.yaml-block pre {{
+      border: none;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+    }}
+    @media (max-width: 900px) {{
+      main {{ flex-direction: column; }}
+      aside {{
+        width: 100%;
+        max-height: 38vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }}
+    }}
   </style>
 </head>
 <body>
   <header>
-    <div class="header-row">
-      <h1>{title}</h1>
-      <button type="button" id="theme-toggle" class="filter" aria-label="Toggle color theme">Theme</button>
+    <div class="top-bar">
+      <div class="brand">
+        <h1>{title}</h1>
+        <p>Trace how work moves through skills—from first invoke to done. Pick one workflow, then click any box for YAML and transitions.</p>
+      </div>
+      <div class="toolbar-actions">
+        <label class="chk" title="Hide edge labels when the map is crowded">
+          <input type="checkbox" id="toggle-labels" checked />
+          Transition labels
+        </label>
+        <button type="button" id="theme-toggle" class="btn ghost" aria-label="Toggle color theme">Theme</button>
+      </div>
     </div>
-    <div id="path-filters"></div>
-    <div class="legend">
+    <div id="path-banner" role="status">
+      You are viewing <strong>every</strong> workflow at once—it is easy to get lost. Choose a single path below for a readable state diagram.
+    </div>
+    <div class="workflow-row">
+      <span class="workflow-label">Workflow</span>
+      <div id="path-filters"></div>
+    </div>
+    <div class="legend" aria-hidden="false">
       <span><i class="swatch" style="background:#cf222e;border-radius:50%"></i>Initial</span>
       <span><i class="swatch swatch-state"></i>State / skill</span>
       <span><i class="swatch" style="background:transparent;border:2px solid #cf222e;border-radius:50%"></i>Final</span>
@@ -663,16 +894,36 @@ def render_html(
     </div>
   </header>
   <main>
-    <div id="cy"></div>
-    <aside id="detail">
-      <p class="empty">Click a state or skill box to inspect YAML, purpose, and transitions. Use path filters to simplify the diagram.</p>
+    <div class="canvas-wrap">
+      <div id="cy" aria-label="Factory state diagram"></div>
+      <div class="map-controls" aria-label="Map zoom">
+        <button type="button" class="btn" id="zoom-out" title="Zoom out">−</button>
+        <button type="button" class="btn" id="zoom-fit" title="Fit to view">Fit</button>
+        <button type="button" class="btn" id="zoom-in" title="Zoom in">+</button>
+      </div>
+    </div>
+    <aside id="detail" aria-label="Selection details">
+      <p class="panel-title">Details</p>
+      <div class="empty-state">
+        <strong>Nothing selected</strong>
+        <ol>
+          <li>Choose a <strong>workflow</strong> (start with one path, not “Overview”).</li>
+          <li>Click a <strong>state or skill</strong> box on the map.</li>
+          <li>Read purpose, transitions, and YAML here.</li>
+        </ol>
+      </div>
     </aside>
   </main>
   <script src="{vendor_href}"></script>
   <script>
     const FACTORY = {data_json};
     const pathKeys = Object.keys(FACTORY.paths);
-    let activePath = "all";
+    const PATH_STORAGE_KEY = 'factory-view-path';
+    const preferredPath = pathKeys.includes('issue_delivery')
+      ? 'issue_delivery'
+      : pathKeys[0];
+    let activePath = localStorage.getItem(PATH_STORAGE_KEY) || preferredPath || 'all';
+    let showEdgeLabels = true;
 
     const THEME_KEY = 'factory-view-theme';
     const DIAGRAM_THEMES = {{
@@ -819,23 +1070,45 @@ def render_html(
       return cy.elements().filter(e => !e.hasClass('dim'));
     }}
 
+    function syncEdgeLabels() {{
+      const show = showEdgeLabels && document.getElementById('toggle-labels').checked;
+      cy.edges().style('label', show ? 'data(label)' : '');
+    }}
+
+    function fitVisible() {{
+      const eles = visibleEles();
+      if (eles.length === 0) return;
+      cy.fit(eles, 72);
+    }}
+
     function runStateLayout() {{
       const eles = visibleEles();
       if (eles.length === 0) return;
       const roots = eles.nodes('[kind = "start"]');
-      eles.layout({{
+      const lay = eles.layout({{
         name: 'breadthfirst',
         directed: true,
-        fit: true,
+        fit: false,
         padding: 56,
-        spacingFactor: 2.2,
+        spacingFactor: 2.35,
         animate: false,
         avoidOverlap: true,
         roots: roots.length ? roots : undefined,
-      }}).run();
+      }});
+      lay.one('layoutstop', () => fitVisible());
+      lay.run();
+    }}
+
+    function updatePathBanner() {{
+      const banner = document.getElementById('path-banner');
+      banner.classList.toggle('visible', activePath === 'all');
     }}
 
     function applyFilter() {{
+      if (activePath === 'all') {{
+        showEdgeLabels = false;
+        document.getElementById('toggle-labels').checked = false;
+      }}
       cy.batch(() => {{
         cy.nodes().forEach(n => n.removeClass('dim'));
         cy.edges().forEach(e => e.removeClass('dim'));
@@ -844,6 +1117,8 @@ def render_html(
           cy.edges().forEach(e => {{ if (!edgeVisible(e)) e.addClass('dim'); }});
         }}
       }});
+      updatePathBanner();
+      syncEdgeLabels();
       runStateLayout();
     }}
 
@@ -855,50 +1130,118 @@ def render_html(
     }}
 
     const filters = document.getElementById('path-filters');
-    [['all','All paths'], ...pathKeys.map(k => [k, FACTORY.paths[k].label || k])].forEach(([key, label]) => {{
+    const pathOptions = [
+      ...pathKeys.map(k => [k, FACTORY.paths[k].label || k]),
+      ['all', 'Overview (all paths)'],
+    ];
+    pathOptions.forEach(([key, label]) => {{
       const b = document.createElement('button');
-      b.className = 'filter' + (key === 'all' ? ' active' : '');
+      b.type = 'button';
+      b.className = 'btn' + (key === activePath ? ' active' : '');
       b.textContent = label;
       b.onclick = () => {{
         activePath = key;
+        localStorage.setItem(PATH_STORAGE_KEY, key);
+        if (key !== 'all') {{
+          showEdgeLabels = true;
+          document.getElementById('toggle-labels').checked = true;
+        }}
         filters.querySelectorAll('button').forEach(x => x.classList.remove('active'));
         b.classList.add('active');
         applyFilter();
       }};
       filters.appendChild(b);
     }});
+    updatePathBanner();
 
     function esc(s) {{ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }}
     function showNode(id) {{
       const n = cy.getElementById(id);
       const p = n.data('payload');
       if (!p) return;
-      const inc = (p.incoming || []).map(t => `<li><code>${{esc(t.trigger)}}</code> from ${{esc(t.from)}}</li>`).join('');
-      const out = (p.outgoing || []).map(t => `<li><code>${{esc(t.trigger)}}</code> → ${{esc(t.to)}}</li>`).join('');
-      const fm = p.skill_frontmatter ? '<pre>' + esc(JSON.stringify(p.skill_frontmatter, null, 2)) + '</pre>' : '';
-      const agentLabel = p.agent_yaml ? '<h2>Agent config</h2><pre>' + esc(p.agent_yaml) + '</pre>' : '';
+      const inc = (p.incoming || []).map(t =>
+        `<li><code>${{esc(t.trigger || '—')}}</code> <span class="muted">from</span> ${{esc(t.from)}}</li>`
+      ).join('');
+      const out = (p.outgoing || []).map(t =>
+        `<li><code>${{esc(t.trigger || '—')}}</code> <span class="muted">→</span> ${{esc(t.to)}}</li>`
+      ).join('');
+      const role = p.role ? `<span class="muted"> · ${{esc(p.role)}}</span>` : '';
+      const similar = (p.similar_to || []).length
+        ? `<p class="muted">Related: ${{p.similar_to.map(esc).join(', ')}}</p>`
+        : '';
+      const fmBlock = p.skill_frontmatter
+        ? `<details class="yaml-block" open><summary>SKILL frontmatter</summary><pre>${{esc(JSON.stringify(p.skill_frontmatter, null, 2))}}</pre></details>`
+        : '';
+      const agentBlock = p.agent_yaml
+        ? `<details class="yaml-block"><summary>Agent config</summary><pre>${{esc(p.agent_yaml)}}</pre></details>`
+        : '';
       document.getElementById('detail').innerHTML = `
+        <p class="panel-title">Details</p>
+        <span class="badge">${{esc(p.kind)}}</span>
         <h2>${{esc(p.label)}}</h2>
-        <p class="muted">${{esc(p.id)}} · ${{esc(p.kind)}}${{p.role ? ' · ' + esc(p.role) : ''}}</p>
-        <p>${{esc(p.purpose || '')}}</p>
-        <p class="muted">Similar: ${{ (p.similar_to||[]).map(esc).join(', ') || '—' }}</p>
-        <h2>Incoming</h2><ul>${{inc || '<li class="empty">—</li>'}}</ul>
-        <h2>Outgoing</h2><ul>${{out || '<li class="empty">—</li>'}}</ul>
-        ${{fm ? '<h2>SKILL frontmatter</h2>' + fm : ''}}
-        ${{agentLabel}}
+        <p class="muted">${{esc(p.id)}}${{role}}</p>
+        <p class="lead">${{esc(p.purpose || 'No description in config.') }}</p>
+        ${{similar}}
+        <section>
+          <h3>Incoming transitions</h3>
+          <ul>${{inc || '<li class="muted">None</li>'}}</ul>
+        </section>
+        <section>
+          <h3>Outgoing transitions</h3>
+          <ul>${{out || '<li class="muted">None</li>'}}</ul>
+        </section>
+        ${{fmBlock}}${{agentBlock}}
       `;
     }}
 
+    function showEmptyDetail() {{
+      document.getElementById('detail').innerHTML = `
+        <p class="panel-title">Details</p>
+        <div class="empty-state">
+          <strong>Nothing selected</strong>
+          <ol>
+            <li>Choose a <strong>workflow</strong> (start with one path, not “Overview”).</li>
+            <li>Click a <strong>state or skill</strong> box on the map.</li>
+            <li>Read purpose, transitions, and YAML here.</li>
+          </ol>
+        </div>`;
+    }}
+
     cy.on('tap', 'node', evt => {{
+      if (evt.target.hasClass('dim')) return;
       cy.nodes().removeClass('highlight');
       const n = evt.target;
       n.addClass('highlight');
       showNode(n.id());
     }});
+    cy.on('tap', evt => {{
+      if (evt.target === cy) {{
+        cy.nodes().removeClass('highlight');
+        showEmptyDetail();
+      }}
+    }});
 
     document.getElementById('theme-toggle').onclick = () => {{
       applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
     }};
+    document.getElementById('toggle-labels').onchange = (e) => {{
+      showEdgeLabels = e.target.checked;
+      syncEdgeLabels();
+    }};
+    document.getElementById('zoom-in').onclick = () => cy.zoom(cy.zoom() * 1.15);
+    document.getElementById('zoom-out').onclick = () => cy.zoom(cy.zoom() / 1.15);
+    document.getElementById('zoom-fit').onclick = () => fitVisible();
+    document.addEventListener('keydown', (e) => {{
+      if (e.target.matches('input, textarea')) return;
+      if (e.key === 'f' || e.key === 'F') fitVisible();
+      if (e.key === '+' || e.key === '=') cy.zoom(cy.zoom() * 1.12);
+      if (e.key === '-') cy.zoom(cy.zoom() / 1.12);
+      if (e.key === 'Escape') {{
+        cy.nodes().removeClass('highlight');
+        showEmptyDetail();
+      }}
+    }});
+
     updateThemeButton();
     loadElements();
   </script>
