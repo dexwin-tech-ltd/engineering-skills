@@ -9,7 +9,8 @@ The generator is **factory-agnostic**; this repository ships an example at
 | Key | Required | Purpose |
 |-----|----------|---------|
 | `meta` | yes | Factory identity, repo roots, discovery, findings |
-| `paths` | yes | Named lanes for diagram filters (`id` → `label`, `description`) |
+| `paths` | yes | Named lanes for diagram filters (`label`, `description`, optional `distinction`) |
+| `ui.workflows` | no | `primary` and `more` lists of path ids for the workflow picker UI |
 | `nodes` | yes | Starts, skills, states, ends |
 | `transitions` | yes | Directed edges with `trigger`, optional `evidence` |
 | `loops` | no | Named cycles with entry/exit triggers |
@@ -37,6 +38,12 @@ The generator is **factory-agnostic**; this repository ships an example at
 | `findings.workflow_overlaps` | `[]` | Free-form overlap notes |
 | `findings.suggestions` | `[]` | Suggested improvements |
 
+## `ui.workflows`
+
+- `primary`: path ids shown as main pills (core delivery lanes first).
+- `more`: path ids under the **More** menu, plus a built-in **Overview (all paths)** entry (`all` filter).
+- Each path may include `distinction`—one line shown in the More menu explaining how it differs from primary lanes.
+
 ## Nodes
 
 - `id`: stable id (convention: `skill:<dir>`, `state:…`, `start:…`, `end:…`)
@@ -44,6 +51,7 @@ The generator is **factory-agnostic**; this repository ships an example at
 - `skill_dir`: directory under `repository_root` (for `kind: skill`)
 - `paths`: list of `paths` keys this node belongs to
 - `required`, `role`, `purpose`, `similar_to`, `implicit_invocation`: optional metadata
+- `sample_prompts`: optional list of `{ use_case, prompt, paths? }`—shown in the map inspector when the node is selected (`paths` limits visibility to the active workflow filter)
 
 ## Transitions
 

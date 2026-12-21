@@ -98,6 +98,14 @@ def resolve_repo_root(config_path: Path, meta: dict, override: Path | None) -> P
     return (config_path.parent / rel).resolve()
 
 
+def repo_root_for_artifacts(ctx: RunContext, meta: dict) -> str:
+    """Repo root reference for artifacts (relative to config dir when possible)."""
+    try:
+        return os.path.relpath(ctx.repo_root, ctx.config_path.parent)
+    except ValueError:
+        return str(meta.get("repository_root", ".."))
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Generate factory map artifacts from a factory config YAML."
@@ -196,6 +204,7 @@ def build_node_payload(
         "similar_to": node.get("similar_to", []),
         "implicit_invocation": node.get("implicit_invocation"),
         "optional_note": node.get("optional_note"),
+        "sample_prompts": node.get("sample_prompts") or [],
         "incoming": transitions_in,
         "outgoing": transitions_out,
         "skill_frontmatter": None,
@@ -332,7 +341,8 @@ def write_findings(
     lines.append(
         f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}\n"
     )
-    lines.append(f"Config: `{config_rel}` · Repo root: `{ctx.repo_root}`\n")
+    root_ref = repo_root_for_artifacts(ctx, factory.get("meta", {}))
+    lines.append(f"Config: `{config_rel}` · Repo root: `{root_ref}` (relative to config)\n")
 
     reach = reachable_from_starts(nodes_by_id, outgoing)
     skill_nodes = [n for n in factory["nodes"] if n["kind"] == "skill"]
@@ -475,7 +485,8 @@ def node_box_label(node: dict) -> str:
     if kind in ("start", "end"):
         return ""
     subtitle = {"skill": "Skill", "state": "State"}.get(kind, kind.title())
-    return f"{node['label']}\n{subtitle}"
+    hint = " · prompts" if node.get("sample_prompts") else ""
+    return f"{node['label']}\n{subtitle}{hint}"
 
 
 def cytoscape_elements(graph_nodes: list, graph_edges: list) -> dict:
@@ -524,6 +535,7 @@ def render_html(
         {
             "meta": factory.get("meta", {}),
             "paths": factory.get("paths", {}),
+            "ui": factory.get("ui", {}),
             "elements": elements,
         },
         ensure_ascii=False,
@@ -546,18 +558,18 @@ def render_html(
   </script>
   <style>
     :root, [data-theme="light"] {{
-      --bg: #eef1f4;
+      --bg: #e9ecef;
       --panel: #ffffff;
-      --canvas: #f8fafc;
+      --canvas: #e2e6eb;
       --text: #1a1f24;
       --muted: #5c6570;
       --accent: #0b5cab;
-      --accent-soft: rgba(11, 92, 171, 0.12);
-      --border: #d8dee5;
-      --code-bg: #f3f5f7;
-      --banner-bg: #fff8e6;
-      --banner-border: #e8c96a;
-      --shadow: 0 8px 24px rgba(26, 31, 36, 0.08);
+      --accent-soft: rgba(11, 92, 171, 0.14);
+      --border: #c9d1d9;
+      --code-bg: #f0f3f6;
+      --banner-bg: #faf6ea;
+      --banner-border: #d4c48a;
+      --shadow: 0 6px 20px rgba(26, 31, 36, 0.06);
       --swatch-state-bg: #ffffff;
       --swatch-state-border: #0b5cab;
     }}
@@ -644,11 +656,76 @@ def render_html(
       display: flex;
       flex-wrap: nowrap;
       gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: thin;
+      align-items: center;
       flex: 1;
       min-width: 0;
+    }}
+    #path-filters-primary {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }}
+    .workflow-more {{
+      position: relative;
+      flex-shrink: 0;
+    }}
+    #path-more-btn.active {{
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }}
+    #path-more-panel {{
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 20;
+      min-width: min(420px, 90vw);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }}
+    #path-more-panel.open {{ display: block; }}
+    #path-more-panel .more-intro {{
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin: 0 0 10px;
+      line-height: 1.35;
+    }}
+    #path-filters-more {{
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }}
+    .more-item {{
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--code-bg) 50%, transparent);
+      cursor: pointer;
+      font: inherit;
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }}
+    .more-item:hover {{
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    }}
+    .more-item.active {{
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }}
+    .more-item strong {{
+      display: block;
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+    }}
+    .more-item span {{
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.35;
     }}
     button.btn {{
       font: inherit;
@@ -852,6 +929,36 @@ def render_html(
       margin: 0;
       background: transparent;
     }}
+    #detail section.prompts {{
+      margin: 12px 0 14px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+      background: var(--accent-soft);
+    }}
+    #detail section.prompts h3 {{ margin: 0 0 6px; font-size: 0.95rem; }}
+    .prompt-card {{
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: var(--code-bg);
+    }}
+    .prompt-card .use-case {{
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }}
+    .prompt-card .prompt-text {{
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      font-family: inherit;
+    }}
     @media (max-width: 900px) {{
       main {{ flex-direction: column; }}
       aside {{
@@ -883,7 +990,18 @@ def render_html(
     </div>
     <div class="workflow-row">
       <span class="workflow-label">Workflow</span>
-      <div id="path-filters"></div>
+      <div id="path-filters">
+        <div id="path-filters-primary"></div>
+        <div class="workflow-more">
+          <button type="button" class="btn" id="path-more-btn" aria-expanded="false" aria-controls="path-more-panel">
+            More
+          </button>
+          <div id="path-more-panel" role="region" aria-label="Additional workflows">
+            <p class="more-intro">Alternate entry points—PR autofix, decisions-only lanes, and full-graph overview.</p>
+            <div id="path-filters-more"></div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="legend" aria-hidden="false">
       <span><i class="swatch" style="background:#cf222e;border-radius:50%"></i>Initial</span>
@@ -909,7 +1027,7 @@ def render_html(
         <ol>
           <li>Choose a <strong>workflow</strong> (start with one path, not “Overview”).</li>
           <li>Click a <strong>state or skill</strong> box on the map.</li>
-          <li>Read purpose, transitions, and YAML here.</li>
+          <li>Click boxes labeled <strong>· prompts</strong> for copy-paste example messages at the top of this panel.</li>
         </ol>
       </div>
     </aside>
@@ -933,10 +1051,15 @@ def render_html(
         nodeBorder: '#0969da',
         nodeOptionalBorder: '#656d76',
         endFill: '#ffffff',
-        edgeLabelBg: '#f6f8fa',
+        edgeColor: '#b62324',
+        edgeLabelBg: '#eceff3',
         edgeMuted: '#8b949e',
-        edgeMutedText: '#656d76',
-        dimOpacity: 0.08,
+        edgeMutedText: '#57606a',
+        dimNodeFill: '#eef1f4',
+        dimNodeText: '#6e7681',
+        dimNodeBorder: '#aeb8c4',
+        dimEdgeColor: '#9aa6b2',
+        dimOpacity: 1,
       }},
       dark: {{
         nodeFill: '#1a2332',
@@ -944,10 +1067,15 @@ def render_html(
         nodeBorder: '#58a6ff',
         nodeOptionalBorder: '#8b949e',
         endFill: '#12151c',
-        edgeLabelBg: '#0f1419',
+        edgeColor: '#f85149',
+        edgeLabelBg: '#1a2129',
         edgeMuted: '#6e7681',
         edgeMutedText: '#9aa8bc',
-        dimOpacity: 0.12,
+        dimNodeFill: '#121820',
+        dimNodeText: '#7d8a99',
+        dimNodeBorder: '#3d4a5c',
+        dimEdgeColor: '#4a5568',
+        dimOpacity: 1,
       }},
     }};
 
@@ -961,8 +1089,8 @@ def render_html(
         }}}},
         {{ selector: 'node[kind = "start"]', style: {{
           'label': '',
-          'width': 16,
-          'height': 16,
+          'width': 22,
+          'height': 22,
           'shape': 'ellipse',
           'background-color': '#cf222e',
           'border-width': 0,
@@ -998,15 +1126,15 @@ def render_html(
         }}}},
         {{ selector: 'edge', style: {{
           'width': 2,
-          'line-color': '#cf222e',
-          'target-arrow-color': '#cf222e',
+          'line-color': t.edgeColor,
+          'target-arrow-color': t.edgeColor,
           'target-arrow-shape': 'triangle',
           'arrow-scale': 1.1,
           'curve-style': 'bezier',
           'label': 'data(label)',
           'font-size': 10,
           'font-weight': 500,
-          'color': '#cf222e',
+          'color': t.edgeColor,
           'text-wrap': 'wrap',
           'text-max-width': 100,
           'text-background-opacity': 1,
@@ -1022,7 +1150,25 @@ def render_html(
           'target-arrow-color': t.edgeMuted,
           'color': t.edgeMutedText,
         }}}},
-        {{ selector: '.dim', style: {{ 'opacity': t.dimOpacity }} }},
+        {{ selector: 'node.dim', style: {{
+          'opacity': t.dimOpacity,
+          'background-color': t.dimNodeFill,
+          'border-color': t.dimNodeBorder,
+          'color': t.dimNodeText,
+          'z-index': 0,
+          'events': 'no',
+        }}}},
+        {{ selector: 'edge.dim', style: {{
+          'opacity': t.dimOpacity,
+          'line-color': t.dimEdgeColor,
+          'target-arrow-color': t.dimEdgeColor,
+          'color': t.dimEdgeColor,
+          'width': 1.5,
+          'z-index': 0,
+          'events': 'no',
+        }}}},
+        {{ selector: 'node:not(.dim)', style: {{ 'z-index': 10 }} }},
+        {{ selector: 'edge:not(.dim)', style: {{ 'z-index': 5 }} }},
         {{ selector: 'node.highlight', style: {{
           'border-width': 4,
           'border-color': '#bf8700',
@@ -1044,6 +1190,7 @@ def render_html(
       document.documentElement.setAttribute('data-theme', themeName);
       localStorage.setItem(THEME_KEY, themeName);
       cy.style().fromJson(buildCyStyle(themeName)).update();
+      cy.style().update();
       updateThemeButton();
     }}
 
@@ -1072,7 +1219,9 @@ def render_html(
 
     function syncEdgeLabels() {{
       const show = showEdgeLabels && document.getElementById('toggle-labels').checked;
-      cy.edges().style('label', show ? 'data(label)' : '');
+      cy.edges().forEach(e => {{
+        e.style('label', show && !e.hasClass('dim') ? e.data('label') : '');
+      }});
     }}
 
     function fitVisible() {{
@@ -1082,7 +1231,7 @@ def render_html(
     }}
 
     function runStateLayout() {{
-      const eles = visibleEles();
+      const eles = cy.elements();
       if (eles.length === 0) return;
       const roots = eles.nodes('[kind = "start"]');
       const lay = eles.layout({{
@@ -1104,7 +1253,8 @@ def render_html(
       banner.classList.toggle('visible', activePath === 'all');
     }}
 
-    function applyFilter() {{
+    function applyFilter(opts) {{
+      const relayout = opts && opts.relayout;
       if (activePath === 'all') {{
         showEdgeLabels = false;
         document.getElementById('toggle-labels').checked = false;
@@ -1119,42 +1269,146 @@ def render_html(
       }});
       updatePathBanner();
       syncEdgeLabels();
-      runStateLayout();
+      if (relayout || !cy.scratch('_layoutDone')) {{
+        cy.scratch('_layoutDone', true);
+        runStateLayout();
+      }} else {{
+        fitVisible();
+      }}
     }}
 
     function loadElements() {{
       cy.elements().remove();
+      cy.scratch('_layoutDone', false);
       cy.add(FACTORY.elements.nodes);
       cy.add(FACTORY.elements.edges);
-      applyFilter();
+      applyFilter({{ relayout: true }});
     }}
 
-    const filters = document.getElementById('path-filters');
-    const pathOptions = [
-      ...pathKeys.map(k => [k, FACTORY.paths[k].label || k]),
-      ['all', 'Overview (all paths)'],
-    ];
-    pathOptions.forEach(([key, label]) => {{
+    function esc(s) {{ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }}
+
+    const wf = FACTORY.ui && FACTORY.ui.workflows
+      ? FACTORY.ui.workflows
+      : {{
+          primary: pathKeys.slice(0, 3),
+          more: pathKeys.slice(3),
+        }};
+    const pathKeySet = new Set(pathKeys);
+    let primaryKeys = (wf.primary || []).filter((k) => pathKeySet.has(k));
+    let moreKeys = (wf.more || []).filter((k) => pathKeySet.has(k));
+    const listed = new Set([...primaryKeys, ...moreKeys]);
+    pathKeys.forEach((k) => {{
+      if (!listed.has(k)) moreKeys.push(k);
+    }});
+    const morePathKeys = new Set([...moreKeys, 'all']);
+
+    function clearActiveWorkflowUi() {{
+      document.querySelectorAll('#path-filters-primary .btn').forEach(x => {{
+        x.classList.remove('active');
+      }});
+      document.querySelectorAll('#path-filters-more .more-item').forEach(x => {{
+        x.classList.remove('active');
+      }});
+    }}
+
+    function updateMoreButton() {{
+      const btn = document.getElementById('path-more-btn');
+      const inMore = morePathKeys.has(activePath);
+      btn.classList.toggle('active', inMore);
+      if (activePath === 'all') {{
+        btn.textContent = 'More · Overview';
+      }} else if (inMore && FACTORY.paths[activePath]) {{
+        btn.textContent = 'More · ' + (FACTORY.paths[activePath].label || activePath);
+      }} else {{
+        btn.textContent = 'More';
+      }}
+    }}
+
+    function selectPath(key) {{
+      activePath = key;
+      localStorage.setItem(PATH_STORAGE_KEY, key);
+      if (key !== 'all') {{
+        showEdgeLabels = true;
+        document.getElementById('toggle-labels').checked = true;
+      }}
+      clearActiveWorkflowUi();
+      if (morePathKeys.has(key)) {{
+        const el = document.querySelector(`#path-filters-more [data-path="${{key}}"]`);
+        if (el) el.classList.add('active');
+      }} else {{
+        const el = document.querySelector(`#path-filters-primary [data-path="${{key}}"]`);
+        if (el) el.classList.add('active');
+      }}
+      updateMoreButton();
+      applyFilter();
+      const highlighted = cy.nodes('.highlight');
+      if (highlighted.length) showNode(highlighted[0].id());
+    }}
+
+    const primaryWrap = document.getElementById('path-filters-primary');
+    primaryKeys.forEach((key) => {{
+      const meta = FACTORY.paths[key] || {{}};
       const b = document.createElement('button');
       b.type = 'button';
+      b.dataset.path = key;
       b.className = 'btn' + (key === activePath ? ' active' : '');
-      b.textContent = label;
+      b.textContent = meta.label || key;
+      b.title = meta.distinction || meta.description || '';
       b.onclick = () => {{
-        activePath = key;
-        localStorage.setItem(PATH_STORAGE_KEY, key);
-        if (key !== 'all') {{
-          showEdgeLabels = true;
-          document.getElementById('toggle-labels').checked = true;
-        }}
-        filters.querySelectorAll('button').forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-        applyFilter();
+        selectPath(key);
+        closeMorePanel();
       }};
-      filters.appendChild(b);
+      primaryWrap.appendChild(b);
     }});
+
+    const moreWrap = document.getElementById('path-filters-more');
+    const addMoreItem = (key, label, distinction) => {{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.path = key;
+      b.className = 'more-item' + (key === activePath ? ' active' : '');
+      b.innerHTML = `<strong>${{esc(label)}}</strong><span>${{esc(distinction || '')}}</span>`;
+      b.onclick = () => {{
+        selectPath(key);
+        closeMorePanel();
+      }};
+      moreWrap.appendChild(b);
+    }};
+    moreKeys.forEach((key) => {{
+      const meta = FACTORY.paths[key] || {{}};
+      addMoreItem(key, meta.label || key, meta.distinction || meta.description);
+    }});
+    addMoreItem(
+      'all',
+      'Overview (all paths)',
+      'Every lane on one canvas—dense; for exploration, not first-time onboarding.'
+    );
+
+    const morePanel = document.getElementById('path-more-panel');
+    const moreBtn = document.getElementById('path-more-btn');
+    function closeMorePanel() {{
+      morePanel.classList.remove('open');
+      moreBtn.setAttribute('aria-expanded', 'false');
+    }}
+    function toggleMorePanel() {{
+      const open = morePanel.classList.toggle('open');
+      moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }}
+    moreBtn.onclick = (e) => {{
+      e.stopPropagation();
+      toggleMorePanel();
+    }};
+    document.addEventListener('click', (e) => {{
+      if (!morePanel.contains(e.target) && e.target !== moreBtn) closeMorePanel();
+    }});
+
+    updateMoreButton();
+    if (morePathKeys.has(activePath)) {{
+      clearActiveWorkflowUi();
+      document.querySelector(`#path-filters-more [data-path="${{activePath}}"]`)?.classList.add('active');
+    }}
     updatePathBanner();
 
-    function esc(s) {{ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }}
     function showNode(id) {{
       const n = cy.getElementById(id);
       const p = n.data('payload');
@@ -1169,6 +1423,30 @@ def render_html(
       const similar = (p.similar_to || []).length
         ? `<p class="muted">Related: ${{p.similar_to.map(esc).join(', ')}}</p>`
         : '';
+      const allPrompts = p.sample_prompts || [];
+      const prompts = allPrompts.filter(sp => {{
+        if (activePath === 'all' || !sp.paths || !sp.paths.length) return true;
+        return sp.paths.includes(activePath);
+      }});
+      const hasPromptConfig = allPrompts.length > 0;
+      const showPromptSection = hasPromptConfig || p.kind === 'skill' || p.kind === 'start';
+      let promptsInner = '';
+      if (prompts.length) {{
+        promptsInner =
+          '<p class="muted">Paste or adapt these when invoking the agent at this step.</p>' +
+          prompts.map(sp => `
+          <div class="prompt-card">
+            <p class="use-case">${{esc(sp.use_case || sp.label || 'Use case')}}</p>
+            <p class="prompt-text">${{esc(sp.prompt || '')}}</p>
+          </div>`).join('');
+      }} else if (hasPromptConfig && activePath !== 'all') {{
+        promptsInner = '<p class="muted">Prompts for this node are tied to other workflow pills—try another workflow or Overview.</p>';
+      }} else if (p.kind === 'skill' || p.kind === 'start') {{
+        promptsInner = '<p class="muted">No example prompts in the factory config for this node yet.</p>';
+      }}
+      const promptsBlock = showPromptSection
+        ? `<section class="prompts" aria-label="Example prompts"><h3>Example prompts</h3>${{promptsInner}}</section>`
+        : '';
       const fmBlock = p.skill_frontmatter
         ? `<details class="yaml-block" open><summary>SKILL frontmatter</summary><pre>${{esc(JSON.stringify(p.skill_frontmatter, null, 2))}}</pre></details>`
         : '';
@@ -1180,6 +1458,7 @@ def render_html(
         <span class="badge">${{esc(p.kind)}}</span>
         <h2>${{esc(p.label)}}</h2>
         <p class="muted">${{esc(p.id)}}${{role}}</p>
+        ${{promptsBlock}}
         <p class="lead">${{esc(p.purpose || 'No description in config.') }}</p>
         ${{similar}}
         <section>
@@ -1192,6 +1471,10 @@ def render_html(
         </section>
         ${{fmBlock}}${{agentBlock}}
       `;
+      const panel = document.getElementById('detail');
+      panel.scrollTop = 0;
+      const promptsEl = panel.querySelector('section.prompts');
+      if (promptsEl) promptsEl.scrollIntoView({{ block: 'nearest', behavior: 'smooth' }});
     }}
 
     function showEmptyDetail() {{
@@ -1201,21 +1484,20 @@ def render_html(
           <strong>Nothing selected</strong>
           <ol>
             <li>Choose a <strong>workflow</strong> (start with one path, not “Overview”).</li>
-            <li>Click a <strong>state or skill</strong> box on the map.</li>
-            <li>Read purpose, transitions, and YAML here.</li>
+            <li>Click a labeled box on the map—nodes marked <strong>· prompts</strong> include copy-paste example messages in this panel.</li>
+            <li>Red dots (starts) also have prompts; zoom in if needed.</li>
           </ol>
         </div>`;
     }}
 
     cy.on('tap', 'node', evt => {{
-      if (evt.target.hasClass('dim')) return;
-      cy.nodes().removeClass('highlight');
       const n = evt.target;
+      cy.nodes().removeClass('highlight');
       n.addClass('highlight');
       showNode(n.id());
     }});
     cy.on('tap', evt => {{
-      if (evt.target === cy) {{
+      if (evt.target === cy || evt.target.isEdge()) {{
         cy.nodes().removeClass('highlight');
         showEmptyDetail();
       }}
@@ -1237,6 +1519,10 @@ def render_html(
       if (e.key === '+' || e.key === '=') cy.zoom(cy.zoom() * 1.12);
       if (e.key === '-') cy.zoom(cy.zoom() / 1.12);
       if (e.key === 'Escape') {{
+        if (moreBtn.getAttribute('aria-expanded') === 'true') {{
+          closeMorePanel();
+          moreBtn.focus();
+        }}
         cy.nodes().removeClass('highlight');
         showEmptyDetail();
       }}
@@ -1305,7 +1591,7 @@ def main() -> int:
         "meta": {
             **factory.get("meta", {}),
             "config_path": config_rel,
-            "repository_root": str(ctx.repo_root),
+            "repository_root": repo_root_for_artifacts(ctx, factory.get("meta", {})),
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "generator": "factory-view/scripts/generate_factory_view.py",
         },

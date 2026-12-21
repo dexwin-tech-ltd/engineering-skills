@@ -2,7 +2,7 @@
   "meta": {
     "version": 1,
     "title": "Engineering Skills Factory",
-    "repository_root": "/Users/mac/Documents/Dexwin/engineering-skills",
+    "repository_root": "../..",
     "skill_layout": {
       "manifest": "SKILL.md",
       "agent_config": "agents/openai.yaml"
@@ -40,37 +40,44 @@
       ]
     },
     "config_path": "factory-view/configs/engineering-skills.yaml",
-    "generated_at": "2026-12-21T21:39:40.783387+00:00",
+    "generated_at": "2026-12-21T22:06:52.298179+00:00",
     "generator": "factory-view/scripts/generate_factory_view.py"
   },
   "paths": {
     "issue_delivery": {
       "label": "Issue delivery",
-      "description": "Formal issue from idea through verified merge."
+      "description": "Formal issue from idea through verified merge.",
+      "distinction": "Default factory—planning agent then delivery operator through merge."
     },
     "task_level": {
       "label": "Task (no issue)",
-      "description": "Bounded work under engineering-for-certainty without issue-review."
+      "description": "Bounded work under engineering-for-certainty without issue-review.",
+      "distinction": "Same engineering doctrine, no canonical issue or issue-review handoff."
     },
     "pr_review_merge": {
       "label": "PR review-to-merge",
-      "description": "Explicit pull-request-review through merge gates."
+      "description": "Explicit pull-request-review through merge gates.",
+      "distinction": "Starts at an open PR; interactive findings and issue-owned fixes through merge."
     },
     "pr_autofix": {
-      "label": "PR review and fix",
-      "description": "Autonomous pr-review-and-fix on an open PR."
+      "label": "PR review & fix",
+      "description": "Autonomous pr-review-and-fix on an open PR.",
+      "distinction": "Alternate PR lane—agent owns in-scope corrections; different authority than review-to-merge."
     },
     "grill": {
       "label": "Grilling",
-      "description": "Explicit decision stress-testing entry points."
+      "description": "Explicit decision stress-testing entry points.",
+      "distinction": "Decisions only—no implementation or shipping."
     },
     "ux": {
       "label": "UX design",
-      "description": "Design and audit without implementation."
+      "description": "Design and audit without implementation.",
+      "distinction": "Experience and copy—implementation uses engineering-frontend."
     },
     "domain": {
       "label": "Domain modeling",
-      "description": "CONTEXT.md and ADR maintenance."
+      "description": "CONTEXT.md and ADR maintenance.",
+      "distinction": "Language and ADRs—not product code delivery."
     }
   },
   "loops": [
@@ -155,6 +162,16 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Greenfield with a ticket",
+          "prompt": "We track this in GitHub—use issue-review to get issue #42 implementation-ready, then issue-delivery to implement, PR, and merge when gates pass."
+        },
+        {
+          "use_case": "Issue already approved",
+          "prompt": "Issue #42 is approved for implementation—run issue-delivery end-to-end (branch, code, PR, CI, merge)."
+        }
+      ],
       "incoming": [],
       "outgoing": [
         {
@@ -182,6 +199,16 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Small fix, no issue file",
+          "prompt": "Fix the misaligned login button on mobile—no formal issue; verify with tests, then open a PR using pull-request-creation when ready."
+        },
+        {
+          "use_case": "Spike or chore",
+          "prompt": "Refactor the logger setup in api-server (scoped chore)—task-level delivery only, stop at PR unless I ask for merge."
+        }
+      ],
       "incoming": [],
       "outgoing": [
         {
@@ -209,6 +236,16 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Review for merge",
+          "prompt": "Review PR #456 for merge readiness—use pull-request-review. Do not implement unless I explicitly widen scope."
+        },
+        {
+          "use_case": "Post-merge human review",
+          "prompt": "PR #456 merged yesterday—run the post-merge human-review pass from pull-request-review."
+        }
+      ],
       "incoming": [],
       "outgoing": [
         {
@@ -236,6 +273,16 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Own open PR",
+          "prompt": "Take PR #456—pr-review-and-fix: review, fix in-scope findings, re-run CI, and merge when merge gates pass."
+        },
+        {
+          "use_case": "Stuck on CI",
+          "prompt": "PR #456 is red on required checks—autofix attributable failures only, then revalidate."
+        }
+      ],
       "incoming": [],
       "outgoing": [
         {
@@ -263,6 +310,19 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Stress-test a plan",
+          "prompt": "Grill me on this plan before we write code—use grill-me. I will answer; do not implement.",
+          "paths": [
+            "grill"
+          ]
+        },
+        {
+          "use_case": "Architecture choice",
+          "prompt": "We're choosing between event sourcing and CRUD for inventory—grill the tradeoffs with grill-me."
+        }
+      ],
       "incoming": [],
       "outgoing": [
         {
@@ -291,6 +351,16 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Plan + record decisions",
+          "prompt": "Grill this rollout plan with grill-with-docs—update CONTEXT.md and add ADRs only for decisions we explicitly accept.",
+          "paths": [
+            "grill",
+            "domain"
+          ]
+        }
+      ],
       "incoming": [],
       "outgoing": [
         {
@@ -318,6 +388,16 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "New flow",
+          "prompt": "Design the checkout error-recovery flow (mobile)—ui-ux-design only; no implementation."
+        },
+        {
+          "use_case": "Heuristic audit",
+          "prompt": "Heuristic audit of our settings screen against the design system—recommendations and copy, not code."
+        }
+      ],
       "incoming": [],
       "outgoing": [
         {
@@ -345,6 +425,16 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Ubiquitous language",
+          "prompt": "Sharpen terms for subscriptions vs entitlements—use domain-modeling and update CONTEXT.md."
+        },
+        {
+          "use_case": "Record a decision",
+          "prompt": "We decided pauses don't extend billing periods—draft an ADR with domain-modeling."
+        }
+      ],
       "incoming": [],
       "outgoing": [
         {
@@ -375,6 +465,12 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Implicit (all implementation)",
+          "prompt": "When implementing, follow engineering-for-certainty—verify claims, match risk to test depth, and don't over-promise in the PR body."
+        }
+      ],
       "incoming": [
         {
           "id": "tr:delivery_loads_efc",
@@ -433,6 +529,7 @@
       ],
       "implicit_invocation": true,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:issue_review_triggers_companions",
@@ -476,6 +573,7 @@
       ],
       "implicit_invocation": true,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:issue_review_triggers_resilience",
@@ -519,6 +617,7 @@
       ],
       "implicit_invocation": true,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:issue_review_triggers_auth",
@@ -562,6 +661,12 @@
       ],
       "implicit_invocation": true,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "UI implementation pass",
+          "prompt": "Implement the approved settings layout—use engineering-frontend for design conformance and preview checks."
+        }
+      ],
       "incoming": [
         {
           "id": "tr:issue_review_triggers_frontend",
@@ -605,6 +710,7 @@
       ],
       "implicit_invocation": true,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:efc_triggers_effect",
@@ -647,6 +753,12 @@
       ],
       "implicit_invocation": true,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Findings only",
+          "prompt": "code-review the diff on PR #456—evidence-backed findings only; do not fix or merge."
+        }
+      ],
       "incoming": [
         {
           "id": "tr:checkpoint_to_code_review",
@@ -724,6 +836,19 @@
       ],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Draft from rough ask",
+          "prompt": "Turn this product ask into an implementation-ready GitHub issue—use issue-review; grill unresolved decisions before marking ready.",
+          "paths": [
+            "issue_delivery"
+          ]
+        },
+        {
+          "use_case": "Re-review after feedback",
+          "prompt": "Issue #42 was sent back from delivery—re-run issue-review planning checkpoint on the current head."
+        }
+      ],
       "incoming": [
         {
           "id": "tr:start_formal_to_issue_review",
@@ -829,6 +954,19 @@
       ],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Full delivery",
+          "prompt": "Deliver approved issue #42—implementation through verified merge and release follow-through.",
+          "paths": [
+            "issue_delivery"
+          ]
+        },
+        {
+          "use_case": "Resume after correction",
+          "prompt": "Continue issue-delivery from the correction cycle—address the AUTO_CORRECT batch and revalidate."
+        }
+      ],
       "incoming": [
         {
           "id": "tr:approved_to_issue_delivery",
@@ -933,6 +1071,12 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Open PR from local branch",
+          "prompt": "Open a PR for branch feature/login-fix—pull-request-creation only; the work is verified locally."
+        }
+      ],
       "incoming": [
         {
           "id": "tr:delivery_optional_pr_reserve",
@@ -989,6 +1133,15 @@
       ],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Merge coordination",
+          "prompt": "Own review-to-merge for PR #456—coordinate checkpoints with issue-delivery where corrections are authorized.",
+          "paths": [
+            "pr_review_merge"
+          ]
+        }
+      ],
       "incoming": [
         {
           "id": "tr:delivery_to_pr_review_merge",
@@ -1065,6 +1218,12 @@
       ],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Autonomous PR lane",
+          "prompt": "pr-review-and-fix on PR #456—findings, in-scope fixes, CI green, merge when allowed."
+        }
+      ],
       "incoming": [
         {
           "id": "tr:code_review_return_pr_autofix",
@@ -1122,6 +1281,15 @@
       ],
       "implicit_invocation": true,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "During planning (composed)",
+          "prompt": "Issue-review hit a user-owned decision—run grilling questions; wait for my answers before continuing planning.",
+          "paths": [
+            "issue_delivery"
+          ]
+        }
+      ],
       "incoming": [
         {
           "id": "tr:issue_review_to_grilling",
@@ -1184,6 +1352,12 @@
       ],
       "implicit_invocation": false,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Session entry",
+          "prompt": "Start grill-me on whether we should split the monolith now—decisions only, no shipping."
+        }
+      ],
       "incoming": [
         {
           "id": "tr:grill_me_entry",
@@ -1226,6 +1400,12 @@
       ],
       "implicit_invocation": false,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Docs-backed grilling",
+          "prompt": "grill-with-docs on the payments boundary—challenge assumptions and propose CONTEXT/ADR updates I can accept."
+        }
+      ],
       "incoming": [
         {
           "id": "tr:grill_with_docs_entry",
@@ -1267,6 +1447,12 @@
       ],
       "implicit_invocation": true,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Glossary pass",
+          "prompt": "Run domain-modeling on \"tenant\" vs \"organization\" in our API—propose CONTEXT.md changes only."
+        }
+      ],
       "incoming": [
         {
           "id": "tr:grill_with_docs_domain",
@@ -1314,6 +1500,12 @@
       ],
       "implicit_invocation": true,
       "optional_note": null,
+      "sample_prompts": [
+        {
+          "use_case": "Screen design",
+          "prompt": "ui-ux-design: empty state for the notifications inbox—wireframe-level structure, copy, and accessibility notes."
+        }
+      ],
       "incoming": [
         {
           "id": "tr:ux_start",
@@ -1352,6 +1544,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:issue_review_to_approved",
@@ -1394,6 +1587,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:delivery_establish_context",
@@ -1443,6 +1637,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:delivery_to_checkpoint",
@@ -1501,6 +1696,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:checkpoint_auto_correct_loop",
@@ -1536,6 +1732,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:delivery_single_unit_to_integration",
@@ -1595,6 +1792,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:integration_to_pr",
@@ -1646,6 +1844,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:pr_to_ci",
@@ -1683,6 +1882,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:ci_to_merge_gates",
@@ -1725,6 +1925,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": "Only when issue Review Loop Contract disables automatic delivery.",
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:human_gated_branch",
@@ -1762,6 +1963,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:merge_to_end_shipped",
@@ -1791,6 +1993,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:human_gated_manual_end",
@@ -1832,6 +2035,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:pr_merge_readonly_end",
@@ -1859,6 +2063,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:grill_closeout",
@@ -1886,6 +2091,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:ux_end",
@@ -1913,6 +2119,7 @@
       "similar_to": [],
       "implicit_invocation": null,
       "optional_note": null,
+      "sample_prompts": [],
       "incoming": [
         {
           "id": "tr:domain_end",

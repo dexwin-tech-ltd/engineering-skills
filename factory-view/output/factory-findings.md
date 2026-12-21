@@ -1,8 +1,8 @@
 # Factory view findings
 
-Generated: 2026-12-21 21:39 UTC
+Generated: 2026-12-21 22:06 UTC
 
-Config: `factory-view/configs/engineering-skills.yaml` · Repo root: `/Users/mac/Documents/Dexwin/engineering-skills`
+Config: `factory-view/configs/engineering-skills.yaml` · Repo root: `../..` (relative to config)
 
 ## Reachability
 
@@ -44,7 +44,7 @@ Skills not tagged on this path (may still appear on optional edges):
 - `skill:pr-review-and-fix`
 - `skill:ui-ux-design`
 
-### `pr_autofix` — PR review and fix
+### `pr_autofix` — PR review & fix
 
 Skills not tagged on this path (may still appear on optional edges):
 

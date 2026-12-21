@@ -68,8 +68,12 @@ The HTML references `cytoscape.min.js` via a path relative to `--output` and
 `--vendor` (defaults work when both live under `factory-view/`).
 
 The map opens on one workflow (not “Overview”) with fit-to-view, zoom controls,
-optional transition labels, and a guided details panel. **Dark / light mode** and
-last workflow choice are remembered in the browser.
+optional transition labels, and a guided details panel. **Workflow pills** show
+`ui.workflows.primary` lanes first; other paths and **Overview (all paths)** live
+under **More**, each with a short `distinction` line. Nodes may define
+`sample_prompts` (use-case labels + copy-paste example messages) shown in the
+details panel when selected. **Dark / light mode** and last workflow choice are
+remembered in the browser.
 
 ## Source of truth
 
