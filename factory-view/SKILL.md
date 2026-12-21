@@ -67,6 +67,10 @@ open factory-view/output/factory-map.html
 The HTML references `cytoscape.min.js` via a path relative to `--output` and
 `--vendor` (defaults work when both live under `factory-view/`).
 
+The map uses a UML-style state diagram: round-rectangle states/skills, initial
+(filled dot) and final (ring) markers, and red arrows labeled with transition
+triggers. Pick a single path in the header to simplify a busy graph.
+
 ## Source of truth
 
 - **Your factory config YAML** — nodes, transitions, `evidence`, `meta` for

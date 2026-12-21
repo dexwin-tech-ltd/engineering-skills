@@ -470,25 +470,28 @@ def write_findings(
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def node_box_label(node: dict) -> str:
+    kind = node["kind"]
+    if kind in ("start", "end"):
+        return ""
+    subtitle = {"skill": "Skill", "state": "State"}.get(kind, kind.title())
+    return f"{node['label']}\n{subtitle}"
+
+
 def cytoscape_elements(graph_nodes: list, graph_edges: list) -> dict:
     elements = {"nodes": [], "edges": []}
-    kind_style = {
-        "start": "start",
-        "end": "end",
-        "skill": "skill",
-        "state": "state",
-    }
     for n in graph_nodes:
+        kind = n["kind"]
         elements["nodes"].append(
             {
                 "data": {
                     "id": n["id"],
                     "label": n["label"],
-                    "kind": n["kind"],
-                    "styleClass": kind_style.get(n["kind"], "default"),
+                    "boxLabel": node_box_label(n),
+                    "kind": kind,
                     "paths": n.get("paths", []),
                     "required": n.get("required"),
-                    "optional": n.get("required") is False and n["kind"] == "skill",
+                    "optional": n.get("required") is False and kind == "skill",
                     "payload": n,
                 }
             }
@@ -500,7 +503,7 @@ def cytoscape_elements(graph_nodes: list, graph_edges: list) -> dict:
                     "id": e["id"],
                     "source": e["from"],
                     "target": e["to"],
-                    "label": e.get("trigger", ""),
+                    "label": e.get("trigger") or "",
                     "paths": e.get("paths", []),
                     "optional": e.get("optional", False),
                 }
@@ -572,7 +575,7 @@ def render_html(
     }}
     button.filter.active {{ border-color: var(--accent); color: var(--accent); }}
     main {{ flex: 1; display: flex; min-height: 0; }}
-    #cy {{ flex: 1; min-width: 0; background: radial-gradient(ellipse at top, #151d2b, var(--bg)); }}
+    #cy {{ flex: 1; min-width: 0; background: #f6f8fa; }}
     aside {{
       width: min(420px, 42vw);
       border-left: 1px solid var(--border);
@@ -617,17 +620,17 @@ def render_html(
     <h1>{title}</h1>
     <div id="path-filters"></div>
     <div class="legend">
-      <span><i class="swatch" style="background:#3dd68c"></i>Start</span>
-      <span><i class="swatch" style="background:#6cb6ff"></i>Skill</span>
-      <span><i class="swatch" style="background:#d2a8ff"></i>State</span>
-      <span><i class="swatch" style="background:#f0883e"></i>End</span>
-      <span><i class="swatch" style="background:#484f58"></i>Optional edge</span>
+      <span><i class="swatch" style="background:#cf222e;border-radius:50%"></i>Initial</span>
+      <span><i class="swatch" style="background:#fff;border:2px solid #0969da"></i>State / skill</span>
+      <span><i class="swatch" style="background:transparent;border:2px solid #cf222e;border-radius:50%"></i>Final</span>
+      <span><i class="swatch" style="background:#cf222e"></i>Transition</span>
+      <span><i class="swatch" style="background:#8b949e"></i>Optional</span>
     </div>
   </header>
   <main>
     <div id="cy"></div>
     <aside id="detail">
-      <p class="empty">Click a node to inspect YAML, purpose, and transitions.</p>
+      <p class="empty">Click a state or skill box to inspect YAML, purpose, and transitions. Use path filters to simplify the diagram.</p>
     </aside>
   </main>
   <script src="{vendor_href}"></script>
@@ -636,45 +639,89 @@ def render_html(
     const pathKeys = Object.keys(FACTORY.paths);
     let activePath = "all";
 
+    const STATE_STYLE = [
+      {{ selector: 'node', style: {{
+          'text-valign': 'center',
+          'text-halign': 'center',
+          'font-family': 'ui-sans-serif, system-ui, sans-serif',
+        }}}},
+      {{ selector: 'node[kind = "start"]', style: {{
+          'label': '',
+          'width': 16,
+          'height': 16,
+          'shape': 'ellipse',
+          'background-color': '#cf222e',
+          'border-width': 0,
+        }}}},
+      {{ selector: 'node[kind = "end"]', style: {{
+          'label': '',
+          'width': 28,
+          'height': 28,
+          'shape': 'ellipse',
+          'background-color': '#ffffff',
+          'background-opacity': 1,
+          'border-width': 3,
+          'border-color': '#cf222e',
+        }}}},
+      {{ selector: 'node[kind = "skill"], node[kind = "state"]', style: {{
+          'label': 'data(boxLabel)',
+          'text-wrap': 'wrap',
+          'text-max-width': 140,
+          'font-size': 11,
+          'font-weight': 600,
+          'color': '#1f2328',
+          'shape': 'round-rectangle',
+          'width': 'label',
+          'height': 'label',
+          'padding': '12px',
+          'background-color': '#ffffff',
+          'border-width': 2,
+          'border-color': '#0969da',
+        }}}},
+      {{ selector: 'node[optional = true]', style: {{
+          'border-style': 'dashed',
+          'border-color': '#656d76',
+        }}}},
+      {{ selector: 'edge', style: {{
+          'width': 2,
+          'line-color': '#cf222e',
+          'target-arrow-color': '#cf222e',
+          'target-arrow-shape': 'triangle',
+          'arrow-scale': 1.1,
+          'curve-style': 'bezier',
+          'label': 'data(label)',
+          'font-size': 10,
+          'font-weight': 500,
+          'color': '#cf222e',
+          'text-wrap': 'wrap',
+          'text-max-width': 100,
+          'text-background-opacity': 1,
+          'text-background-color': '#f6f8fa',
+          'text-background-padding': '3px',
+          'text-background-shape': 'round-rectangle',
+          'text-rotation': 'autorotate',
+          'text-margin-y': -10,
+        }}}},
+      {{ selector: 'edge[optional = true]', style: {{
+          'line-style': 'dashed',
+          'line-color': '#8b949e',
+          'target-arrow-color': '#8b949e',
+          'color': '#656d76',
+        }}}},
+      {{ selector: '.dim', style: {{ 'opacity': 0.08 }} }},
+      {{ selector: 'node.highlight', style: {{
+          'border-width': 4,
+          'border-color': '#bf8700',
+        }}}}
+    ];
+
     const cy = cytoscape({{
       container: document.getElementById("cy"),
       elements: [],
-      style: [
-        {{ selector: 'node', style: {{
-          'label': 'data(label)',
-          'text-wrap': 'wrap',
-          'text-max-width': 90,
-          'font-size': 10,
-          'color': '#e7ecf3',
-          'text-valign': 'center',
-          'text-halign': 'center',
-          'background-color': '#6cb6ff',
-          'width': 56,
-          'height': 56,
-          'border-width': 2,
-          'border-color': '#2d3a4f'
-        }}}},
-        {{ selector: 'node[styleClass = "start"]', style: {{ 'background-color': '#3dd68c', 'shape': 'round-rectangle' }} }},
-        {{ selector: 'node[styleClass = "end"]', style: {{ 'background-color': '#f0883e', 'shape': 'barrel' }} }},
-        {{ selector: 'node[styleClass = "state"]', style: {{ 'background-color': '#d2a8ff', 'shape': 'diamond', 'width': 48, 'height': 48 }} }},
-        {{ selector: 'node[optional = true]', style: {{ 'border-style': 'dashed' }} }},
-        {{ selector: 'edge', style: {{
-          'width': 1.5,
-          'line-color': '#55607a',
-          'target-arrow-color': '#55607a',
-          'target-arrow-shape': 'triangle',
-          'curve-style': 'bezier',
-          'label': 'data(label)',
-          'font-size': 7,
-          'color': '#9aa8bc',
-          'text-rotation': 'autorotate',
-          'text-margin-y': -8
-        }}}},
-        {{ selector: 'edge[optional = true]', style: {{ 'line-style': 'dashed', 'line-color': '#484f58' }} }},
-        {{ selector: '.dim', style: {{ 'opacity': 0.12 }} }},
-        {{ selector: '.highlight', style: {{ 'border-color': '#6cb6ff', 'border-width': 3 }} }}
-      ],
-      layout: {{ name: 'cose', animate: false, padding: 40, nodeRepulsion: 8000 }}
+      style: STATE_STYLE,
+      minZoom: 0.2,
+      maxZoom: 2.5,
+      wheelSensitivity: 0.35,
     }});
 
     function edgeVisible(e) {{
@@ -687,20 +734,42 @@ def render_html(
       if (p.includes(activePath)) return true;
       return n.connectedEdges().some(edgeVisible);
     }}
+    function visibleEles() {{
+      return cy.elements().filter(e => !e.hasClass('dim'));
+    }}
+
+    function runStateLayout() {{
+      const roots = visibleEles().nodes('[kind = "start"]');
+      const eles = visibleEles();
+      if (eles.length === 0) return;
+      eles.layout({{
+        name: 'breadthfirst',
+        directed: true,
+        fit: true,
+        padding: 56,
+        spacingFactor: 2.1,
+        animate: false,
+        avoidOverlap: true,
+        eles: eles,
+        roots: roots.length ? roots : undefined,
+      }}).run();
+    }}
+
     function applyFilter() {{
       cy.batch(() => {{
         cy.nodes().forEach(n => n.removeClass('dim'));
         cy.edges().forEach(e => e.removeClass('dim'));
-        if (activePath === 'all') return;
-        cy.nodes().forEach(n => {{ if (!nodeVisible(n)) n.addClass('dim'); }});
-        cy.edges().forEach(e => {{ if (!edgeVisible(e)) e.addClass('dim'); }});
+        if (activePath !== 'all') {{
+          cy.nodes().forEach(n => {{ if (!nodeVisible(n)) n.addClass('dim'); }});
+          cy.edges().forEach(e => {{ if (!edgeVisible(e)) e.addClass('dim'); }});
+        }}
       }});
+      runStateLayout();
     }}
 
     function loadElements() {{
       cy.elements().remove();
       cy.add(FACTORY.elements.nodes).add(FACTORY.elements.edges);
-      cy.layout({{ name: 'cose', animate: false, padding: 40 }}).run();
       applyFilter();
     }}
 
