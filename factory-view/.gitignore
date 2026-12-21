@@ -1,0 +1,3 @@
+# Generated map artifacts — regen from your factory config (see output/README.md).
+output/*
+!output/README.md
