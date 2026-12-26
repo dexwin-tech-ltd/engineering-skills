@@ -45,3 +45,9 @@ frontend behavior and safeguards pass, but the feature is not end-to-end
 complete until the production adapter is connected to the real backend and its
 contract-boundary and live integration tests pass. Mock implementations may
 remain afterward for development and testing.
+
+## Interaction and recovery proof
+
+- Walk the frequent task twice in the running interface. Check pointer or thumb travel, keyboard order, shortcut discoverability, typing safety and progress after changes and filtering. Exercise normal and reduced motion, including rapid reversal. Look for jumps, dropped frames, lost focus and blocked input. Static images cannot establish timing.
+- For editable writes test a failure before commit, a lost or malformed response after commit, an unchanged retry and an edited retry. Inspect the visible draft and persisted result after reload. Check that recovery creates no duplicate, preserves corrections and distinguishes a failed refresh from a failed save. Exercise concurrent edits where reachable.
+- Test expiry mid-edit, same-owner return and switching accounts when relevant. For durable drafts test reload or restart, cleanup and unavailable storage. Never claim a draft was saved when a write failed. Verify the permitted fallback preserves work and explains any remaining risk.

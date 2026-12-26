@@ -43,6 +43,10 @@ In Effect projects apply `$engineering-effect`: use owned scopes/fibers for canc
 - Duplicate-prone externally triggered writes require idempotency protection.
 - Concurrency behavior must be explicit. Use transactions, locks, optimistic concurrency, unique constraints, or equivalent safeguards instead of assuming single-writer behavior.
 
+### Uncertain writes
+
+A timeout, lost reply or invalid success payload may follow a commit. Reconcile against authoritative state or replay the same logical operation safely. Distinguish a failed refresh from a failed mutation. Do not report success from an invalid response. For a changed draft, first establish the earlier outcome, then apply the correction to the intended record with conflict protection. Avoid both blind duplicate creation and replaying a changed payload under a key that only accepts identical input. Exercise both retry paths and assert the final stored values and number of writes.
+
 ### Async Processing
 
 - Jobs, queues, cron tasks, and webhooks validate payloads with Effect Schema in Effect projects or the repository's established schema library.

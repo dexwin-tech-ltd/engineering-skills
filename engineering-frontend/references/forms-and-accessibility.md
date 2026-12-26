@@ -21,3 +21,11 @@ Acknowledge every user action. When a user does something that changes data or s
 - Accessibility is a default quality bar. Use semantic roles/labels, keyboard or equivalent navigation support where applicable, and screen-reader-friendly loading, error, and success states.
 - Preserve accessibility coverage for states that affect navigation, form submission, authentication, checkout or payment, destructive actions, or error recovery.
 - Add accessibility-aware assertions for critical user-visible flows when the local test stack supports them.
+
+## Interaction and recovery
+
+Use purposeful, polished motion for feedback and continuity. Keep it interruptible, avoid layout churn, preserve focus and respond immediately to repeated input. Respect reduced motion with equivalent feedback and minimal movement. Make shortcuts discoverable alongside ordinary controls. Avoid typing, composition and platform conflicts. Allow disabling or remapping single-character shortcuts, or scope them to focus on the relevant control.
+
+Preserve recoverable input and field errors through failed submissions. Use memory for ordinary edits. For substantial work such as a long form, document or multi-step flow, proactively provide durable drafts across refresh, crashes and restarts when permitted. Weigh re-entry effort against sensitivity, shared-device exposure and retention policy. If persistence is unsafe, use permitted in-memory recovery and explain the limit before loss. Warn before losing meaningful unsaved work when recovery cannot be guaranteed.
+
+Apply `$engineering-auth-security` for [draft isolation](../../engineering-auth-security/SKILL.md#draft-recovery) and `$engineering-resilience` for [uncertain writes](../../engineering-resilience/SKILL.md#uncertain-writes). Keep a revised draft available while reconciling a prior attempt. Offer a way to review conflicts and apply changes without blindly overwriting someone else's work.

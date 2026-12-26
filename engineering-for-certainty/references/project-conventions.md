@@ -6,7 +6,7 @@ Use when starting a project, changing its tooling, planning formal issue branche
 
 - Language: TypeScript.
 - Package manager: pnpm.
-- Web frontend: React + Vite + TanStack Router + Tailwind.
+- Web frontend: React + Vite + TanStack Router + Tailwind. For new web projects use Tailwind utilities for ordinary styling, including layout, spacing, typography, colour, responsive variants and interaction states. Express tokens in the theme and extract repeated patterns into components. Custom CSS requires a concrete technical or maintainability reason, such as a complex animation or a vendor override. Verify that the build processes Tailwind and inspect representative components and their rendered styles. Installing a package alone proves little.
 - Mobile: Expo React Native.
 - Form UI library (web/mobile): TanStack Form.
 - Application services, adapters, and orchestration in new TypeScript projects: Effect. Keep straightforward pure functions in TypeScript.
@@ -19,22 +19,23 @@ Use when starting a project, changing its tooling, planning formal issue branche
 - Service/workflow testing: Effect test utilities and `@effect/vitest` in new Effect backend/web projects; retain platform UI, integration, E2E, migration, and mutation-analysis tools.
 
 These defaults do not authorize migration of existing projects. Preserve established Fastify, Zod, neverthrow, ts-pattern, TanStack Query, and test stacks until migration is separately chosen. Read `$engineering-effect` for common integration contracts. Lock compatible package versions, prove supported-platform integration, and review upgrades of unstable modules explicitly.
-- Path aliases: for new TypeScript/JavaScript projects, use named `#...`
-  aliases for private imports within an app or package, and reserve
-  `@scope/package` specifiers for workspace or published packages. Prefer
-  `package.json#imports` where supported, with matching TypeScript, bundler, and
-  test configuration as required. Preserve established repository conventions
-  unless the user requests a migration.
+
+## Internal imports
+
+For new TypeScript/JavaScript projects, use named `#...`
+aliases for **every** internal import and re-export, including same-directory and type-only references. Reserve `@scope/package` for workspace or published packages. Prefer `package.json#imports` where supported. Verify resolution in the compiler, development runtime, production build and test runner. Where supported, enforce with ESLint and verify it rejects both `./` and `../` imports.
+
+A starter manifest does not prove these defaults are wired. Check actual usage. Preserve established projects and honour explicit constraints on configuration or dependencies. Identify conflicts and report any unmet requirement rather than silently waiving it.
 
 ## Linting and Formatting
 
-- For new projects or TypeScript/JavaScript projects that do not already standardize on another tool, prefer ESLint for linting and Prettier for formatting.
+- New JavaScript and TypeScript projects require ESLint and Prettier. Support format-on-save through project tooling without changing personal editor settings.
 - Preserve the repo's existing toolchain when one already exists; this rule overrides the ESLint/Prettier default for established repos. Do not migrate a repo from Biome, dprint, Rome, Standard, or another established formatter/linter unless the user explicitly asks.
 - Use ESLint for correctness, maintainability, and bug-prevention rules. Use Prettier for layout and whitespace only. Do not duplicate formatting rules in ESLint.
 - Prefer ESLint flat config for new projects.
 - For TypeScript projects, prefer `typescript-eslint` for parsing and TypeScript-aware rules.
 - In monorepos, ESLint and Prettier should be wired to work consistently across apps and packages. Prefer shared root config or shared config packages over drifting per-package defaults.
-- Prefer repo scripts that make the distinction explicit: `lint`, `lint:fix`, `format`, and `format:check`.
+- Provide runnable `lint`, `lint:fix`, `format`, `format:check` and `typecheck` scripts in new projects. Use the appropriate static check for JavaScript.
 
 ### Recommended ESLint Defaults
 
@@ -58,13 +59,13 @@ These defaults do not authorize migration of existing projects. Preserve establi
   - `arrowParens: "always"`
 - If a repo already has an established formatting style, keep that style instead of reformatting unrelated code.
 
-### Recommended Git Hook Defaults
+### Git hooks and CI
 
-- Prefer local git hooks or equivalent local automation for fast feedback when the repo supports them.
-- Pre-commit should run formatting and linting against staged files, plus the unit-test command when the repo's unit suite is reliably fast enough for commit-time feedback.
-- Pre-push should run the broader test gates: full unit tests, integration tests, and E2E tests when those commands already exist in the repo.
-- Prefer explicit repo scripts for hook entry points, such as `test:unit`, `test:integration`, and `test:e2e`.
-- Do not silently skip missing commands. Either wire hooks only to commands that exist or fail with a clear message so the repo's guarantees stay trustworthy.
+For new JavaScript and TypeScript projects configure Husky and lint-staged. Retain established equivalent automation in existing repositories.
+
+- Pre-commit runs safe ESLint fixes followed by Prettier on staged files only. Block remaining lint errors. Preserve unrelated and unstaged changes, including partially staged files. Include unit tests when reliably fast.
+- Pre-push runs type checking and applicable unit, integration and end-to-end suites. CI independently runs formatting checks, linting, type checks and the applicable suites. Wire real commands and surface missing required checks.
+- Verify hooks execute after a clean install. Use an isolated fixture to prove automatic fixes, rejection of a remaining error, preservation of an unstaged edit and a failing pre-push check. Inspect CI results separately.
 
 ## Version Control and Releases
 

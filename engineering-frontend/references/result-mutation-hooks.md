@@ -1,7 +1,7 @@
 # Result Mutation Hooks
 
 This reference is for established neverthrow + TanStack Query projects. New Effect projects use `$engineering-effect` for an operation boundary with reactive state and attempt-specific `run`; do not add ResultAsync around Effect to copy this implementation.
-Use this pattern for every TanStack mutation hook. Adapt filenames and imports
+Use this settlement pattern for every TanStack mutation hook on this stack. Adapt filenames and imports
 to the repository, but keep one shared settlement helper and one mutation
 instance per hook.
 
@@ -56,7 +56,14 @@ navigation, and domain-specific mapping. It preserves an unexpected value as
 ## Domain Hook
 
 For example, `orders/hooks/use-create-order.ts` owns the reactive state and the
-awaitable operation while continuing to call the stable adapter directly:
+awaitable operation while continuing to call the stable adapter directly.
+This example assumes an immutable, confirmed order with a stable idempotency
+key and a server guarantee that replay returns the original result without
+another write. Offer retry only for recoverable failures with that guarantee.
+For editable input, keep the draft in its owning hook and the editor available.
+Follow [uncertain writes](../../engineering-resilience/SKILL.md#uncertain-writes)
+before submitting corrections through the appropriate operation's `run`.
+Never blindly resubmit changed input under the original key.
 
 ```ts
 import { useMutation, type UseMutationResult } from "@tanstack/react-query";
@@ -67,7 +74,7 @@ import {
   settleMutation,
   type SettledMutation,
 } from "#lib/settle-mutation";
-import { createOrder } from "../orders.api";
+import { createOrder } from "#orders/orders.api";
 
 type CreateOrderState =
   | { status: "idle" }
@@ -76,7 +83,7 @@ type CreateOrderState =
   | {
       status: "failed";
       failure: CreateOrderFailure;
-      retry: () => void;
+      input: CreateOrderInput;
     };
 
 function mapCreateOrderState(
@@ -90,18 +97,18 @@ function mapCreateOrderState(
     .returnType<CreateOrderState>()
     .with({ status: "idle" }, () => ({ status: "idle" }))
     .with({ status: "pending" }, () => ({ status: "submitting" }))
-    .with({ status: "error" }, ({ error, variables, mutate }) => ({
+    .with({ status: "error" }, ({ error, variables }) => ({
       status: "failed",
       failure: mapUnexpectedCreateOrderFailure(error),
-      retry: () => mutate(variables),
+      input: variables,
     }))
-    .with({ status: "success" }, ({ data, variables, mutate }) =>
+    .with({ status: "success" }, ({ data, variables }) =>
       data.match<CreateOrderState>(
         (order) => ({ status: "succeeded", order }),
         (failure) => ({
           status: "failed",
           failure,
-          retry: () => mutate(variables),
+          input: variables,
         }),
       ),
     )
@@ -114,6 +121,7 @@ export function useCreateOrder() {
     unknown,
     CreateOrderInput
   >({
+    retry: false,
     mutationFn: async (input) => await createOrder(input),
   });
 
@@ -180,8 +188,11 @@ export function CreateOrderFlow() {
     .with({ status: "succeeded" }, ({ order }) => (
       <OrderCreatedView order={order} />
     ))
-    .with({ status: "failed" }, ({ failure, retry }) => (
-      <CreateOrderErrorView failure={failure} onRetry={retry} />
+    .with({ status: "failed" }, ({ failure, input }) => (
+      <CreateOrderErrorView
+        failure={failure}
+        onRetry={canSafelyRetry(failure, input) ? () => handleSubmit(input) : undefined}
+      />
     ))
     .exhaustive();
 }
@@ -204,4 +215,6 @@ correlation context; it does not inspect, render, or log the raw value itself.
 - Hook state and settled outcomes are matched exhaustively.
 - Views receive only application-owned data, failures, and callbacks.
 - Tests cover `ok`, `err`, and unexpected `thrown` settlement, plus every
-  reactive state branch and retry with the original variables.
+  reactive state branch. Verify that the domain policy `canSafelyRetry` hides
+  retry when unsafe and that safe retries pass the original input through
+  `run`, including settlement handling. Test corrected drafts separately.

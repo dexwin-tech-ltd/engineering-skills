@@ -18,6 +18,14 @@ Look for existing screens, approved designs, design system components, tokens, a
 3. Check 360×640 and 390 px wide before desktop. Record the actual height used at 390 px. Verify the primary action is visible without scrolling on mobile.
 4. Hand off the mockup or wireframe with decisions, proposed copy, and [pre-ship checks](pre-ship-checklist.md).
 
+## Interaction walkthrough
+
+- **Placement.** Start with the task that happens most often. Compare shipped conventions and predict where attention, pointer, thumb or keyboard focus will be after each step. Group related controls there. A prominent action in a banner can still be inconvenient beside a frequently used list. Walk the task again on mobile and desktop. Label predictions as such and give observed user behaviour greater weight.
+- **Speed.** Keep a clear ordinary path. Add appropriate accelerators for frequent actions unless there is a concrete reason to omit them. Examples include a discoverable search shortcut, preserving useful selections and offering another entry after save. Ensure ordinary typing still works. Prefer common filter groups for recurring questions and precise navigation for choosing an exact date.
+- **Context.** Proactively show useful progress, outstanding work or the effect of an action when authorised data supports it. A completed count and progress bar can help when the total is meaningful. Make the scope clear, including filters, zero totals and incomplete datasets. Avoid invented metrics, new data collection and unnecessary dashboards.
+- **Motion.** Design for clarity and visual delight. Use coordinated timing and easing for tactile feedback, continuity as items move and polish when panels open or progress changes. Let users act immediately and interrupt motion. Preserve meaning and focus with reduced motion. Watch the live interaction at normal speed in both modes where available. Mark untested motion explicitly.
+- **Recovery.** Keep the user's work available after errors where safe. Show what was saved, what is uncertain and how to resume, retry or resolve conflicting edits. Explain draft lifetime and any loss risk accurately. Check [draft handling](../../engineering-frontend/references/forms-and-accessibility.md#interaction-and-recovery) for implementation.
+
 ## Audit or Review an Existing UI
 
 1. Confirm a local or test build with test data. Never audit production, make real payments, send real messages, or create real accounts. If a safe environment is missing, record the blocked checks.

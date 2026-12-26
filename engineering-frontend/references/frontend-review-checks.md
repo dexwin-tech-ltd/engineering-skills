@@ -2,6 +2,8 @@
 
 Use during independent review of changed frontend behavior, selecting checks applicable to the affected surface. Follow `$code-review` for review independence, evidence, and findings.
 
+Check [architecture](frontend-architecture.md) for a single hook owner, thin wrappers and flows, stateless presentation and compile-time coverage of render states. For new projects check actual Tailwind use, aliases and working automation against [project conventions](../../engineering-for-certainty/references/project-conventions.md). For changed interactions inspect [runtime evidence](frontend-validation.md) for motion, productivity and draft recovery.
+
 ## Review
 
 - Routes/pages/screens are thin and render flow/container components.

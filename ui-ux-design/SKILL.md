@@ -13,6 +13,8 @@ Follow the product’s existing design, approved screens, design system, tokens,
 
 - Identify the user’s goal and how they think about the task. Research real, shipped examples before designing or judging.
 - Give each screen one primary action. Check that it is visible without scrolling at 360×640 and 390 px wide, then check desktop.
+- Design for repeated use as well as first use. Place controls where people expect them, add useful accelerators and surface meaningful progress from authorised data. Plan motion for both understanding and delight. Protect user effort through failures. Apply the [interaction walkthrough](references/design-and-audit-workflow.md#interaction-walkthrough) during design and review.
+
 - Audit only local or test builds with test data. Never audit production.
 - Support every finding with evidence and a concrete fix. Supply exact proposed wording for copy changes. All user-facing wording needs product owner approval.
 - Use starter defaults only where the product supplies no applicable tokens or guidance.

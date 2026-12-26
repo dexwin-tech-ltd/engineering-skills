@@ -139,6 +139,10 @@ manual account approval as explicit blocked or downstream gates unless the
 repository already provides a safe non-production mechanism. Never add a
 production auth bypass for acceptance testing.
 
+## Draft recovery
+
+Treat draft storage as user data. Minimize stored fields and exclude credentials and bearer material. Use only approved storage and retention. Bind recovery to the verified account, tenant and resource. Suspend access on expiry, offer reauthentication and restore only after checking the same identity and current permissions. Cancel stale work, clear sensitive memory and isolate or remove saved drafts on account change or logout according to policy. Clear obsolete drafts on confirmed save, discard or retention expiry. Verify another user cannot see or submit the previous draft.
+
 ## Testing and Review
 
 - Test login, logout, refresh, and expired-session behavior when touched.

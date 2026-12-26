@@ -28,6 +28,12 @@ Check each applicable item before handoff. Mark anything outside scope as such. 
 - [ ] Voice stays consistent, tone stays calm around money and errors, and high-impact actions have nearby reassurance.
 - [ ] List all new user-facing wording verbatim for product owner approval.
 
+## Repeat use and recovery
+
+- [ ] Walk the main task twice. Check expected placement and useful accelerators. Record a concrete reason when a frequent action lacks one. Distinguish predicted friction from observed behaviour.
+- [ ] Verify progress and context against the actual data and filter scope. Check recovery and draft lifetime claims.
+- [ ] Check the running interaction for smooth, responsive motion and a reduced-motion alternative. Record any unverified behaviour.
+
 ## Device and Accessibility Checks
 
 - [ ] Check 360×640, then 390 px wide, then desktop. The primary action is visible without scrolling on mobile. Tap targets are usable and the page has no horizontal scroll.

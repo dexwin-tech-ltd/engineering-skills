@@ -4,7 +4,7 @@ Read for Effect-backed web/mobile queries, mutations, forms, runtime setup, and 
 
 ## Ownership
 
-Use `contract -> adapter/service -> hook -> flow -> view`. Only adapters call network/SDK clients. Hooks own reactive integration, expose application-owned state and actions, and preserve exact producer failure types. Flows own orchestration and application/form state; views and presentational components receive plain values and callbacks and remain stateless. Simple flow-local React state is valid; Effect is not required for a text field or Boolean disclosure state.
+Use `contract -> adapter/service -> hook -> flow -> view`. Only adapters call network/SDK clients. Hooks own reactive integration, expose application-owned state and actions, and preserve exact producer failure types. Flows own orchestration and application/form state; views and presentational components receive plain values and callbacks and remain stateless. Use ordinary React state inside a custom hook for simple controls. A flow or thin stateful wrapper invokes it and passes plain props to stateless presentation. Follow [Frontend Architecture](../../engineering-frontend/references/frontend-architecture.md) for ownership and exhaustive rendering.
 
 Prefer Atom for server state in new Effect web projects. A project-owned application/provider module assembles its Layer-backed runtime and registry once. Use supported Atom React hooks in domain hooks. Keep Atom, AsyncResult, Cause, and library flags out of presentation contracts. React Native adoption requires the platform proof in the entrypoint.
 
